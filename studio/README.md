@@ -68,7 +68,7 @@ which carries the same `sb_*` calls, so the editor and the surface share one Sli
 `WeftStudio.exe [screen.weft] [--pick <path>]` opens the screen at launch; `--pick` answers every
 file dialog with `<path>`, which is how the smoke test saves without a dialog.
 
-`studio/test/windows.test.ts` runs both steps; the `studio-windows` job of `.github/workflows/ci.yml`
+`studio/test/windows.test.ts` runs both steps; the `studio-windows` job of `.github/workflows/pipeline.yml`
 runs it on `windows-latest` with the editor crates' tests and keeps the window capture as an
 artifact.
 
