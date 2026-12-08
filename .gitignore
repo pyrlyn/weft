@@ -27,3 +27,6 @@ plugins/xcode/editor-extension/Generated/
 /.serena
 .env
 .env.local
+
+# Checkout of github.com/pyrlyn/ci used by scripts/ci/cue-ci.sh (CUE module replace).
+/ci/cue/.deps/
