@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
     The golden files of tests/fixtures/ built as one WinUI 3 class library by the `winui` job of
-    .github/workflows/ci.yml: the XAML compiler checks every x:Bind path, event and attached
+    .github/workflows/pipeline.yml: the XAML compiler checks every x:Bind path, event and attached
     property against the generated C#, which no test on macOS or Linux can. The Rust test
     `every_screen_that_generates_has_its_golden_files_and_no_other` keeps the globs below
     equal to the goldens of every screen that generates.

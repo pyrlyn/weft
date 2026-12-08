@@ -32,6 +32,10 @@ Execution plan:
 
 Progress: steps 1–5 are done (repair cycle, summaries, `DEFAULT_MODELS`, results committed under `bench/results/`, trial row in `test.md`). `bench/EVALUATION.md` records those runs against the numeric bar and does not close the task. Remaining: step 6, the three-sample edit and read runs on the current harness, then a history row and a revision of the report. Step 8 waits on that.
 
+Scope change (creator's decision): the one model loaded in LM Studio, `prism-ml/bonsai-27b`, is enough, and no other model is downloaded. "Two or three models" becomes this one local model against the baselines; the Claude runs of step 3 and step 6 are no longer required to close the task. The numeric bar is unchanged: T8 closes only if Weft first-try validity is at least 95% and validity after one repair is at least 99%. If it is not met, `bench/EVALUATION.md` records the results and the continue/stop recommendation and T8 stays open.
+
+Execution plan for step 6 onward: `node bench/src/run.ts edit|read --provider openai --model prism-ml/bonsai-27b --samples 3` (all formats and baselines, run in the background); raw results and logs into `bench/results/`, one `test.md` History row per run in the same commit; revise `bench/EVALUATION.md` against the bar; `pnpm run ci` under the full-check lock; PR and rebase merge.
+
 ### T14. Figma round trip and plugin
 
 Convert Weft to Figma and back without loss, and ship a Figma plugin. Approved scope:
@@ -103,7 +107,7 @@ The native shell and the shared surface talk only through the slint-bindings C A
 **Milestones** (each becomes a T69.x task with its own plan when claimed, within the task size rule):
 
 1. Skeleton: a native window on each platform hosting one Slint surface through slint-bindings, showing one corpus screen rendered by `weft-slint`; open and save through the native file dialogs.
-2. Canvas: several screens as frames, pan and zoom, rulers, selection and hover from the Weft element tree, keyboard navigation. T69.2b, the canvas model in `weft-studio` (frames, pan, zoom, frame hit-testing, selection and keyboard navigation over the element tree), is done (`done.md`). Rulers and the Slint surface that draws the frames are still open.
+2. Canvas: several screens as frames, pan and zoom, rulers, selection and hover from the Weft element tree, keyboard navigation. T69.2b, the canvas model in `weft-studio` (frames, pan, zoom, frame hit-testing, selection and keyboard navigation over the element tree), is done (`done.md`). Rulers are done (T69.2c, done.md). The Slint surface that draws the frames is still open.
 1. Skeleton: done (T69.1, `done.md`). A native window on each platform hosts one Slint surface through slint-bindings, shows one corpus screen rendered by `weft-slint`, and opens and saves through the native file dialogs.
 2. Canvas: several screens as frames, pan and zoom, rulers, selection and hover from the Weft element tree, keyboard navigation.
 3. Editing: move, reorder, insert and delete elements, resize within the layout rules, the layers tree and the property inspector writing Weft patches; undo and redo; validation diagnostics shown on the canvas and in the inspector.
@@ -111,8 +115,13 @@ The native shell and the shared surface talk only through the slint-bindings C A
 5. Round trip with the outside: the saved files stay canonical (`weft fmt` leaves them unchanged), the existing exporters (SwiftUI, web, Slint, A2UI) run from the native menus, and files edited by agents or by hand reload without losing the selection where ids still exist.
 6. Packaging: signed builds for macOS (arm64 only) and Windows x86_64, with the toolchain rows in `toolchain.md`.
 
-T69.3b is done (`done.md`): `Editor::layers` lists every element in document order by its diagnostic path, and `Editor::inspect` reads that element's props, events and children. The canvas and writing a patch stay open.
-T69.2a, the first slice of milestone 2, is done (`done.md`): `generate_embedded` prints a screen as a Slint component that does not inherit `Window`, so a later slice can place several screens on one surface. Pan, zoom, rulers, selection and keyboard navigation are still open.
+T69.3b is done (`done.md`): `Editor::layers` lists every element in document order by its diagnostic path, and `Editor::inspect` reads that element's props, events and children. The canvas stays open. Applying a patch and the dirty flag are done (T69.3c, done.md).
+Removing an element is done (T69.3e, done.md).
+Binding a prop is done (T69.3g, done.md).
+Moving an element is done (T69.3f, done.md).
+Inserting an element is done (T69.3d, done.md).
+Undo and redo of an applied patch are done (T69.3h, done.md).
+T69.2a, the first slice of milestone 2, is done (`done.md`): `generate_embedded` prints a screen as a Slint component that does not inherit `Window`, so a later slice can place several screens on one surface. Pan, zoom, selection and keyboard navigation on the Slint surface are still open. Rulers in the canvas model are done (T69.2c).
 
 **Acceptance criteria.**
 
@@ -126,28 +135,28 @@ T69.2a, the first slice of milestone 2, is done (`done.md`): `generate_embedded`
 
 Milestone 1 is done (T69.1, `done.md`). The next milestone is the canvas.
 
-### T106. Weft plugin for cox
+### T106. Weft plugin for the coding agent
 
-The creator asked for a plugin for cox (`~/GitHub/listepo/apps/cox`, https://github.com/pyrlyn/cox), written in Rust, and allowed extending cox where its plugin API falls short. A cox plugin is a WebAssembly module (extism guest, `wasm32-unknown-unknown`) with a `plugin.toml` manifest, written with cox's Rust SDK (`cox-plugin-sdk`, `plugins/sdk` in cox); its `init` returns the model-callable tools (`ToolSpec`s), served through `cox_tool_call`. The plugin gives the cox agent the Weft tools the MCP server gives other hosts (same names, inputs and outputs) by calling the Rust crates directly: no Node, and no second copy of the behaviour. Later parts give the cox desktop app a Design tab, like Claude Design: the agent's screens rendered as real UI that a person can look at and select from.
+The creator asked for a plugin for the coding agent (`~/GitHub/listepo/apps/cox`, https://github.com/pyrlyn/cox), written in Rust, and allowed extending the coding agent where its plugin API falls short. A coding agent plugin is a WebAssembly module (extism guest, `wasm32-unknown-unknown`) with a `plugin.toml` manifest, written with the coding agent's Rust SDK (`cox-plugin-sdk`, `plugins/sdk` in the coding agent); its `init` returns the model-callable tools (`ToolSpec`s), served through `cox_tool_call`. The plugin gives the coding agent the Weft tools the MCP server gives other hosts (same names, inputs and outputs) by calling the Rust crates directly: no Node, and no second copy of the behaviour. Later parts give the coding agent desktop app a Design tab, like Claude Design: the agent's screens rendered as real UI that a person can look at and select from.
 
 Done when T106.1–T106.8 are done. Sub-tasks, in order (each within the task size rule):
 
 - T106.1: the MCP tool logic in Rust (`weft-binding`).
 - T106.2: the TypeScript MCP server on that Rust logic.
-- T106.3: `plugins/cox`, the cox plugin with the tools.
-- T106.4: the accessibility snapshot of `weft_render` in Rust, so cox gets `weft_render` too.
-- T106.5: skills in cox: a cox extension for plugin-carried skills, and the Weft skills in the plugin.
-- T106.6: Design tab, design: these cards and a cox design proposal (`docs/design/` in cox), before code.
-- T106.7: Design tab, cox side: the plugin-API extension and the desktop host (cox tasks).
+- T106.3: `plugins/cox`, the coding agent plugin with the tools.
+- T106.4: the accessibility snapshot of `weft_render` in Rust, so the coding agent gets `weft_render` too.
+- T106.5: skills in the coding agent: a coding agent extension for plugin-carried skills, and the Weft skills in the plugin.
+- T106.6: Design tab, design: these cards and a coding agent design proposal (`docs/design/` in the coding agent), before code.
+- T106.7: Design tab, the coding agent side: the plugin-API extension and the desktop host (the coding agent tasks).
 - T106.8: Design tab, Weft side: the plugin renders the screens, keeps the tab live and passes the selection to the agent.
 
-What exists (checked on origin/main): the MCP server is `packages/mcp` (nine tools: `weft_primer`, `weft_capabilities`, `weft_catalog`, `weft_schema`, `weft_validate`, `weft_format`, `weft_patch`, `weft_render`, `weft_context`), bundled into the Claude Code, Cursor and Open Design plugins by `plugins/shared`. Its checks already run on the Rust core through `@weft/core` and `@weft/catalog`, but the tool layer itself (primer text, limits, diagnostics truncation, project scoping, the capabilities shape, the catalog index, context filtering, the tool descriptions) is TypeScript, and `weft_render`'s accessibility tree and page come from `@weft/render-react` (TypeScript only). `crates/weft-binding` holds the JSON-text functions both engines call; `crates/weft-web` has the static HTML/CSS generator (`to_html`). cox has no way for a plugin to carry skills (`plugin.toml` has `[[agents]]` and `[[mcp]]`, no skills) and its desktop plugin API is text widgets only (PL§15.4 lists plugin web views as "never", marked open in A134), so T106.5 and T106.7 extend cox.
+What exists (checked on origin/main): the MCP server is `packages/mcp` (nine tools: `weft_primer`, `weft_capabilities`, `weft_catalog`, `weft_schema`, `weft_validate`, `weft_format`, `weft_patch`, `weft_render`, `weft_context`), bundled into the Claude Code, Cursor and Open Design plugins by `plugins/shared`. Its checks already run on the Rust core through `@weft/core` and `@weft/catalog`, but the tool layer itself (primer text, limits, diagnostics truncation, project scoping, the capabilities shape, the catalog index, context filtering, the tool descriptions) is TypeScript, and `weft_render`'s accessibility tree and page come from `@weft/render-react` (TypeScript only). `crates/weft-binding` holds the JSON-text functions both engines call; `crates/weft-web` has the static HTML/CSS generator (`to_html`). The coding agent has no way for a plugin to carry skills (`plugin.toml` has `[[agents]]` and `[[mcp]]`, no skills) and its desktop plugin API is text widgets only (PL§15.4 lists plugin web views as "never", marked open in A134), so T106.5 and T106.7 extend the coding agent.
 
-### T106.7. Design tab: cox side
+### T106.7. Design tab: the coding agent side
 
-The cox tasks the T106.6 proposal defines, as built: T33.47.1–T33.47.10 in pyrlyn/cox (`docs/design/plugin-canvas.md`, A156, branch `t33.47-plugin-canvas`); cox's A157 split T33.47.8 into T33.47.8.1–T33.47.8.10, one layer each, and added T33.47.10, a fix. They cover the plugin-API types, manifest key and grant line, the host calls and SDK arms, the `cox-app` state, wire and FFI, the isolated `CanvasPage`, the pane, its shortcut and palette rows, and the user docs. Done when their checks pass in cox and the branch is pushed. The Weft plugin's `cox-plugin-sdk` pin moves to that branch in T106.8.
+The coding agent tasks the T106.6 proposal defines, as built: T33.47.1–T33.47.10 in pyrlyn/cox (`docs/design/plugin-canvas.md`, A156, branch `t33.47-plugin-canvas`); the coding agent's A157 split T33.47.8 into T33.47.8.1–T33.47.8.10, one layer each, and added T33.47.10, a fix. They cover the plugin-API types, manifest key and grant line, the host calls and SDK arms, the `cox-app` state, wire and FFI, the isolated `CanvasPage`, the pane, its shortcut and palette rows, and the user docs. Done when their checks pass in the coding agent and the branch is pushed. The Weft plugin's `cox-plugin-sdk` pin moves to that branch in T106.8.
 
-Status: every cox card is done and pushed (branch head `fd35f0d0`) but T33.47.8's last checks: by hand, ⌘⇧D and the palette row toggle the pane, two frames show, and a click adds a chip that a second click replaces; and the falsifier 3 measurement in Instruments. Both need a person at the app, so they are with the creator.
+Status: every coding agent card is done and pushed (branch head `fd35f0d0`) but T33.47.8's last checks: by hand, ⌘⇧D and the palette row toggle the pane, two frames show, and a click adds a chip that a second click replaces; and the falsifier 3 measurement in Instruments. Both need a person at the app, so they are with the creator.
 
 ### T903. macOS studio UI test: Save As writes nothing locally
 
