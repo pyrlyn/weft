@@ -31,6 +31,8 @@ uv = "0.12.23"
 "github:jdx/jactionlint" = "2.0.2"
 # Runs jactionlint as a pre-push hook (hk.pkl); install it once per clone with `mise x -- hk install --mise`.
 hk = "2.5.0"
+# Generates .github/workflows/{pipeline,sync-docs}.yml from ci/cue (mise run ci:gen).
+cue = "0.18.0"
 # jactionlint checks `run:` scripts with it; without a pin the global mise shim has no version and the lint errors out.
 shellcheck = "0.11.0"
 
@@ -42,3 +44,12 @@ run = "ptools sweep --days 1"
 [tasks.sweep-dry]
 description = "Preview what sweep would remove; deletes nothing"
 run = "ptools sweep --days 1 --dry-run"
+
+# CI workflows (ci/cue). .github/workflows/{pipeline,sync-docs}.yml are generated; never edit them.
+[tasks."ci:gen"]
+description = "Vet ci/cue and regenerate .github/workflows/{pipeline,sync-docs}.yml"
+run = "bash scripts/ci/cue-ci.sh gen"
+
+[tasks."ci:check"]
+description = "Vet ci/cue, regenerate the workflows and fail when they differ from the committed files"
+run = "bash scripts/ci/cue-ci.sh check"
