@@ -15,6 +15,9 @@ import sys
 from pathlib import Path
 
 
+# Both arguments must point inside this repository (scripts/ci/ -> repo root).
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
 USES_QUOTED = re.compile(
     r"""^(\s+-?\s*uses:\s+)['"]([^'"\s]+@[0-9a-f]{40}) # ([^'"]+)['"]\s*$"""
 )
@@ -34,7 +37,7 @@ def annotate(text: str, pins: dict) -> str:
             continue
         sha, tag = pin.get("sha"), pin.get("tag")
         if sha and tag:
-            sha_to_tag[sha] = tag if str(tag).startswith("v") or not str(tag)[0].isdigit() else tag
+            sha_to_tag[sha] = tag
 
     out_lines = []
     for line in text.splitlines(keepends=True):
@@ -76,12 +79,20 @@ def annotate(text: str, pins: dict) -> str:
     return text
 
 
+def repo_path(arg: str) -> Path:
+    """Resolve a command-line path and refuse anything outside the repository."""
+    path = (REPO_ROOT / arg).resolve()
+    if not path.is_relative_to(REPO_ROOT):
+        raise SystemExit(f"refusing path outside the repository: {arg}")
+    return path
+
+
 def main(argv: list[str]) -> int:
     if len(argv) != 3:
         print("usage: annotate-action-pins.py <pins.json> <workflow.yml>", file=sys.stderr)
         return 2
-    pins = json.loads(Path(argv[1]).read_text())
-    target = Path(argv[2])
+    pins = json.loads(repo_path(argv[1]).read_text())
+    target = repo_path(argv[2])
     target.write_text(annotate(target.read_text(), pins))
     return 0
 
