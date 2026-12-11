@@ -10,7 +10,7 @@ import (
 
 // Action pins that the shared github.com/pyrlyn/ci module (package steps) does not carry yet.
 _actions: {
-	setupDotnet:   "actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68"   // v6.0.0
+	setupDotnet:   "actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73"   // v6.1.0
 	uploadArtifact: "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9" // v7.0.2
 }
 
