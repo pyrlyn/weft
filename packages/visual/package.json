@@ -16,7 +16,7 @@
     "@weft/penpot": "workspace:*",
     "@weft/render-react": "workspace:*",
     "@weft/to-jsx": "workspace:*",
-    "babel-preset-solid": "1.9.16",
+    "babel-preset-solid": "1.9.19",
     "fast-png": "8.0.0",
     "lit": "3.3.3",
     "oxc-transform": "0.152.0",
