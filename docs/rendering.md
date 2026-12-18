@@ -1,3 +1,10 @@
+---
+title: "Rendering"
+tags:
+  - weft
+  - guide
+---
+
 # Rendering
 
 Rendering turns a screen and some data into something you can look at. The reference renderer is `@weft/render-react`. It maps every component to plain semantic HTML with the right ARIA role and name, so the accessibility tree of the result equals what the document declares. That, rather than visual design, is its job: it shows that a screen is structured correctly, and gives a model or a person something to check an edit against.

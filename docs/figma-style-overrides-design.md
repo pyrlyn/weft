@@ -1,3 +1,10 @@
+---
+title: "Design: token style overrides"
+tags:
+  - weft
+  - spec
+---
+
 # Design: token style overrides
 
 Status: **proposal, not approved.** Nothing here is implemented. This document is for the creator to approve, change or reject before any code is written. It came out of T14, the Figma round trip.

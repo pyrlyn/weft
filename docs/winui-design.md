@@ -1,3 +1,10 @@
+---
+title: "Design: Weft to WinUI 3 and back"
+tags:
+  - weft
+  - spec
+---
+
 # Design: Weft to WinUI 3 and back
 
 Status: **approved.** The creator approved this design and accepted the recommended answer to every open question (the answers are recorded under **Open questions**). External facts are in `research.md` §23, with sources; facts that could not be checked against a primary source are marked **unverified** there and here, and the sub-task that first depends on one checks it in the Windows build (T105.7) before relying on it.

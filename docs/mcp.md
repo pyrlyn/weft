@@ -1,3 +1,10 @@
+---
+title: "The MCP server"
+tags:
+  - weft
+  - guide
+---
+
 # The MCP server
 
 `@weft/mcp` is a small server for the [Model Context Protocol](https://modelcontextprotocol.io) that gives an AI agent eight tools to read, check, edit and preview Weft screens. It is the safest way to let a model work on a screen: every answer comes from the same validator you use yourself, and the agent never has to guess whether its markup is valid.

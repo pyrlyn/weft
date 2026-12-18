@@ -25,6 +25,23 @@ If an `AGENTS.md` or `CLAUDE.md` exists higher in the tree, follow it too; on co
 - **Measurement history.** Every benchmark run that is kept, full or partial, adds one row to the History table in `test.md` in the same commit as its raw results in `bench/results/`: date, commit the run used, provider and model, run, samples, headline rates, results file, notes. Rows are never edited or removed; a re-score or a rerun adds a new row. A change to the method (tasks, checks, prompt, criteria) updates the method sections of `test.md` in the same commit.
 - **Layout.** `crates/` (the Rust core, catalog, CLI, `weft-binding` layer with its `weft-wasm` and `weft-node` bindings, the `weft-swiftui` and `weft-slint` generators and importers, the `weft-winui` WinUI 3 generator and its read-back (T105), the `weft-web` HTML, React, SolidJS and Lit generators and the HTML, React and SolidJS importers, `weft-import`, the parts every importer shares, `weft-interop`, the conversions to and from A2UI and json-render, `weft-studio`, the document core of the WeftStudio desktop editor (T69), with no Slint crate, and `weft-studio-ffi`, its `ws_*` C ABI linked with slint-bindings' `sb_*` surface into the one library each shell loads), `packages/core` (model types, the WebAssembly wrappers, CLI), `packages/catalog` (core catalog and tokens), `packages/figma`, `packages/penpot` and `packages/design-*` (design-tool plugins), `corpus/` (reference screens in every compared format), `bench/` (benchmark harness), `tooling/` (the affected-checks script, `moon run root:changed`), `studio/` (WeftStudio's native shells around `weft-studio-ffi`: `studio/macos`, SwiftUI and AppKit, built and tested by `studio:test` on Apple Silicon with Xcode and XcodeGen only, and `studio/windows`, WinUI 3 in C#, built and tested by `studio:test` on Windows only), `plugins/xcode` (Swift: the SwiftPM and Xcode plugins and the Source Editor Extension; it needs macOS with Xcode, its tests skip elsewhere, and it takes `weft` from the artifact bundle that `moon run xcode-plugin:bundle` builds).
 
+## Documentation
+
+Docs and specs are kept in Obsidian format. The repository root is the vault (`.obsidian/`);
+notes live in `docs/` and start from `docs/Home.md`.
+
+- Every note starts with YAML frontmatter: `title` and `tags` (the repository name plus the note
+  type: `moc`, `overview`, `architecture`, `module`, `guide`, `reference`, `spec`, `research` or
+  `adr`).
+- Link notes with relative Markdown links (`[text](Other.md#heading)`), not wiki-links: `docs/`
+  is published to the website by sync-docs, which renders Markdown links only.
+  `.obsidian/app.json` sets `useMarkdownLinks` so Obsidian writes them this way.
+- Every new note is linked from `docs/Home.md` or from a note it links to. No orphan notes and no
+  broken wiki-links.
+- `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, the changelog and the plan files stay plain GitHub
+  Markdown.
+- A change that alters behavior a note describes updates that note in the same pull request.
+
 ## Commands
 
 ```bash

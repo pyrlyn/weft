@@ -1,3 +1,10 @@
+---
+title: "The Claude Code plugin"
+tags:
+  - weft
+  - guide
+---
+
 # The Claude Code plugin
 
 The `weft` plugin makes Claude Code, including Claude Code Desktop, good at Weft files. It adds four commands you can type, one skill Claude loads on its own, and the [MCP server](mcp.md).

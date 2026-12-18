@@ -30,3 +30,7 @@ plugins/xcode/editor-extension/Generated/
 
 # Checkout of github.com/pyrlyn/ci used by scripts/ci/cue-ci.sh (CUE module replace).
 /ci/cue/.deps/
+
+# Obsidian: the vault settings in .obsidian/app.json are tracked, the per-user state is not.
+.obsidian/workspace*.json
+.obsidian/cache

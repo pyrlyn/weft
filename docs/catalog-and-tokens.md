@@ -1,3 +1,10 @@
+---
+title: "Catalog and tokens"
+tags:
+  - weft
+  - guide
+---
+
 # Catalog and tokens
 
 Two things decide what a Weft screen is allowed to say. The **catalog** is the vocabulary: which elements exist and what each may contain. **Design tokens** are the values of design: spacing, sizes, colors. Both are plain data files that you can read, extend and version.
