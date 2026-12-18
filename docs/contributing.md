@@ -1,3 +1,10 @@
+---
+title: "Contributing"
+tags:
+  - weft
+  - guide
+---
+
 # Contributing
 
 This page gets you from a clone to a green build and tells you where things live. The rules for changing Weft, including the ones agents follow, are in [AGENTS.md](../AGENTS.md); read it before your first change and do not expect this page to repeat it.

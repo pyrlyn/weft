@@ -1,3 +1,10 @@
+---
+title: "Fragments: design proposal"
+tags:
+  - weft
+  - spec
+---
+
 # Fragments: design proposal
 
 Status: proposal for the creator (T31, part B). Nothing here is built. Once approved it lands in `SPEC.md`, `AGENT-SPEC.md`, the Rust core (which `@weft/core` runs through WebAssembly) and the differential fixtures together.

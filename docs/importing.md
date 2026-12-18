@@ -1,3 +1,10 @@
+---
+title: "Importing HTML and component libraries"
+tags:
+  - weft
+  - guide
+---
+
 # Importing HTML and component libraries
 
 Importing turns something that already exists, a web page or an accessibility snapshot, into a Weft screen, so you can start from the real thing and refine it with the [MCP tools](mcp.md) instead of writing from nothing.

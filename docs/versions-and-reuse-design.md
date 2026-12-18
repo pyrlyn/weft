@@ -1,3 +1,10 @@
+---
+title: "Design: versions and reusable fragments"
+tags:
+  - weft
+  - spec
+---
+
 # Design: versions and reusable fragments
 
 Status: approved and built: versions (T100), inline fragments (T101), variants (T102) and library fragments from committed files (T103). Resolving a library fragment from an npm package waits on the package lookup of T17.3 and reuses it. Each part landed in `SPEC.md`, `AGENT-SPEC.md`, the Rust core (which `@weft/core` runs through WebAssembly and the native addon), the MCP primer and the fixtures together, one part per task.

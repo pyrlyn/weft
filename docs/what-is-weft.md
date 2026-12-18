@@ -1,3 +1,10 @@
+---
+title: "What is Weft"
+tags:
+  - weft
+  - overview
+---
+
 # What is Weft
 
 Weft is an open format for describing a screen of a user interface so that an AI agent can read it, write it, check it and change it safely, and so that ordinary tools can check, preview and convert it too.
