@@ -39,6 +39,29 @@ jobs:
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           version: "2026.11.14"
+      - name: sccache (R2)
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          SCCACHE_BUCKET: ${{ vars.SCCACHE_BUCKET }}
+          SCCACHE_ENDPOINT: ${{ vars.SCCACHE_ENDPOINT }}
+          SCCACHE_S3_RW_MODE: ${{ github.event_name == 'pull_request' && 'READ_ONLY' || 'READ_WRITE' }}
+        run: |-
+          if [ -z "$R2_ACCESS_KEY_ID" ] || [ -z "$R2_SECRET_ACCESS_KEY" ] || [ -z "$SCCACHE_BUCKET" ] || [ -z "$SCCACHE_ENDPOINT" ]; then
+            echo "::notice title=sccache::no R2 credentials, building without a cache"
+            exit 0
+          fi
+          {
+            echo "RUSTC_WRAPPER=sccache"
+            # sccache cannot cache incremental builds.
+            echo "CARGO_INCREMENTAL=0"
+            echo "SCCACHE_BUCKET=$SCCACHE_BUCKET"
+            echo "SCCACHE_ENDPOINT=$SCCACHE_ENDPOINT"
+            echo "SCCACHE_REGION=auto"
+            echo "SCCACHE_S3_RW_MODE=$SCCACHE_S3_RW_MODE"
+            echo "AWS_ACCESS_KEY_ID=$R2_ACCESS_KEY_ID"
+            echo "AWS_SECRET_ACCESS_KEY=$R2_SECRET_ACCESS_KEY"
+          } >> "$GITHUB_ENV"
       - run: jactionlint --color
       - uses: ./.github/actions/setup-xcode
       - run: pnpm install --frozen-lockfile
@@ -55,6 +78,9 @@ jobs:
         run: moon run :test
       - name: The merge gate, runtime legs
         run: moon run root:runtimes
+      - name: sccache stats
+        if: always() && env.RUSTC_WRAPPER == 'sccache'
+        run: sccache --show-stats
   winui:
     runs-on: windows-latest
     timeout-minutes: 30

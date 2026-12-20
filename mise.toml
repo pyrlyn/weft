@@ -14,6 +14,8 @@ rust = { version = "1.99.1", components = "rustfmt,clippy", targets = "wasm32-un
 "aqua:moonrepo/moon" = "2.5.6"
 deno = "2.9.7"
 bun = "1.4.5"
+# Compiler cache for Rust in CI (docs/sccache.md); local builds do not use it unless RUSTC_WRAPPER is set.
+"aqua:mozilla/sccache" = "0.22.0"
 # Runs the Rust tests; no aqua package, so cargo builds or binstalls it.
 "cargo:cargo-nextest" = "0.9.143"
 "aqua:rustwasm/wasm-pack" = "0.15.1"
