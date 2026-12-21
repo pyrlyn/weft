@@ -416,7 +416,7 @@ importers:
         version: link:../render-react
       babel-preset-solid:
         specifier: 1.9.19
-        version: 1.9.19(@babel/core@7.29.17)(solid-js@1.9.17)
+        version: 1.9.19(@babel/core@7.29.17)(solid-js@1.9.21)
       fast-check:
         specifier: 4.10.2
         version: 4.10.2
@@ -433,8 +433,8 @@ importers:
         specifier: 19.3.0
         version: 19.3.0(react@19.3.0)
       solid-js:
-        specifier: 1.9.17
-        version: 1.9.17
+        specifier: 1.9.21
+        version: 1.9.21
 
   packages/visual:
     devDependencies:
@@ -473,7 +473,7 @@ importers:
         version: link:../to-jsx
       babel-preset-solid:
         specifier: 1.9.19
-        version: 1.9.19(@babel/core@7.29.17)(solid-js@1.9.17)
+        version: 1.9.19(@babel/core@7.29.17)(solid-js@1.9.21)
       fast-png:
         specifier: 8.0.0
         version: 8.0.0
@@ -496,8 +496,8 @@ importers:
         specifier: 19.3.0
         version: 19.3.0(react@19.3.0)
       solid-js:
-        specifier: 1.9.17
-        version: 1.9.17
+        specifier: 1.9.21
+        version: 1.9.21
 
   plugins/claude-code: {}
 
@@ -2203,8 +2203,8 @@ packages:
     peerDependencies:
       seroval: ^1.0
 
-  seroval@1.6.9:
-    resolution: {integrity: sha512-UeEzHwAK+yl0YLbsvROV1t5yMYEwZZ0CfKYxDvUgS2fO9Vxdf8djqVIB+OuVpuawRNPqw68LE1Du/GMsW2ZPqA==}
+  seroval@1.6.12:
+    resolution: {integrity: sha512-CqbIVfk/7GL3ITwZI55lcPbpQbjHZ2DD5cUj4iH7E9YsCfHNJV1mx7yNp86Z84w5IpmkZZS/2s5vPOWmVWSdQg==}
     engines: {node: '>=10'}
 
   serve-static@2.2.1:
@@ -2245,8 +2245,8 @@ packages:
     resolution: {integrity: sha512-2wcC/oGxHis/BoHkkPwldgiPSYcpZK3JU28WoMVv55yHJgcZ8rlXvuG9iZggz+sU1d4bRgIGASwyWqjxu3FM0g==}
     engines: {node: '>=18'}
 
-  solid-js@1.9.17:
-    resolution: {integrity: sha512-4GAmLOWPfNV8H9Jfn2LSFTpNEG6jiOKPiwd5lnLGQtehHaX6l3TOLzJqQ7mqwB/3k1Yy3zyumFVopmc/tm34ow==}
+  solid-js@1.9.21:
+    resolution: {integrity: sha512-KN9H1aPHJHJG3si1y1PUJVohSellzJ2U2ls7HyfaRgYhBuVcXt7djyrLrEShDERfF1V0KfRvNa/QoMowawQbVQ==}
 
   source-map-js@1.2.2:
     resolution: {integrity: sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw==}
@@ -3141,12 +3141,12 @@ snapshots:
       html-entities: 2.3.3
       parse5: 7.3.0
 
-  babel-preset-solid@1.9.19(@babel/core@7.29.17)(solid-js@1.9.17):
+  babel-preset-solid@1.9.19(@babel/core@7.29.17)(solid-js@1.9.21):
     dependencies:
       '@babel/core': 7.29.17
       babel-plugin-jsx-dom-expressions: 0.40.14(@babel/core@7.29.17)
     optionalDependencies:
-      solid-js: 1.9.17
+      solid-js: 1.9.21
 
   baseline-browser-mapping@2.11.27: {}
 
@@ -3772,11 +3772,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  seroval-plugins@1.6.9(seroval@1.6.9):
+  seroval-plugins@1.6.9(seroval@1.6.12):
     dependencies:
-      seroval: 1.6.9
+      seroval: 1.6.12
 
-  seroval@1.6.9: {}
+  seroval@1.6.12: {}
 
   serve-static@2.2.1:
     dependencies:
@@ -3835,11 +3835,11 @@ snapshots:
       mrmime: 2.0.1
       totalist: 3.0.1
 
-  solid-js@1.9.17:
+  solid-js@1.9.21:
     dependencies:
       csstype: 3.2.3
-      seroval: 1.6.9
-      seroval-plugins: 1.6.9(seroval@1.6.9)
+      seroval: 1.6.12
+      seroval-plugins: 1.6.9(seroval@1.6.12)
 
   source-map-js@1.2.2: {}
 
