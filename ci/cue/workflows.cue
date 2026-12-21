@@ -41,6 +41,13 @@ _sccache: {
 		  echo "::notice title=sccache::no R2 credentials, building without a cache"
 		  exit 0
 		fi
+		# A cache that cannot start (a missing bucket, bad credentials) must not fail the gate:
+		# start the server once here and build without sccache if it fails.
+		export SCCACHE_REGION=auto AWS_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY"
+		if ! sccache --start-server; then
+		  echo "::warning title=sccache::the R2 cache did not start, building without a cache"
+		  exit 0
+		fi
 		{
 		  echo "RUSTC_WRAPPER=sccache"
 		  # sccache cannot cache incremental builds.

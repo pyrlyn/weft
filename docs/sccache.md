@@ -18,7 +18,8 @@ pushes to main and scheduled runs write the cache. Credentials are the org secre
 
 Remove `_sccache` from the `gate` steps in `ci/cue/workflows.cue` and run `mise run ci:gen`.
 Without the secrets (fork pull requests, Dependabot) the step prints a notice and the build runs
-without a cache.
+without a cache. When the R2 cache does not start (for example a missing bucket), the step
+warns and the build also runs without a cache.
 
 ## Check
 
