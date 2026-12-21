@@ -18,7 +18,7 @@ bun = "1.4.5"
 "cargo:cargo-nextest" = "0.9.143"
 "aqua:rustwasm/wasm-pack" = "0.15.1"
 # Must equal the wasm-bindgen crate version, or the generated glue does not load.
-"github:wasm-bindgen/wasm-bindgen" = "0.2.129"
+"github:wasm-bindgen/wasm-bindgen" = "0.2.130"
 "npm:@napi-rs/cli" = "3.10.6"
 # Generates the Xcode projects of plugins/xcode (the samples and the editor extension) from YAML.
 # macOS only: the aqua package ships a Darwin zip (`supported_envs: darwin`), so `mise install` on
