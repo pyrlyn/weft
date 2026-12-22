@@ -15,7 +15,7 @@ rust = { version = "1.99.1", components = "rustfmt,clippy", targets = "wasm32-un
 deno = "2.9.7"
 bun = "1.4.5"
 # Runs the Rust tests; no aqua package, so cargo builds or binstalls it.
-"cargo:cargo-nextest" = "0.9.143"
+"cargo:cargo-nextest" = "0.9.154"
 "aqua:rustwasm/wasm-pack" = "0.15.1"
 # Must equal the wasm-bindgen crate version, or the generated glue does not load.
 "github:wasm-bindgen/wasm-bindgen" = "0.2.129"
