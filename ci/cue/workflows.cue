@@ -41,6 +41,20 @@ workflows: pipeline: githubactions.#Workflow & {
 	permissions: contents: "read"
 
 	jobs: {
+		sonar: {
+			name:              "SonarQube Cloud"
+			if:                "github.repository == 'pyrlyn/weft' && github.actor != 'dependabot[bot]' && (github.event_name == 'push' && github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]'))"
+			"runs-on":         "ubuntu-24.04"
+			"timeout-minutes": 15
+			steps: [
+				shared.#Checkout & {with: {"fetch-depth": 0, "persist-credentials": false}},
+				{
+					name: "SonarQube Cloud analysis"
+					uses: "SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079" // v9.0.0
+					env: SONAR_TOKEN: "${{ secrets.SONAR_TOKEN }}"
+				},
+			]
+		}
 		// The generated YAML must match ci/cue.
 		cue: {
 			name:              "cue"
