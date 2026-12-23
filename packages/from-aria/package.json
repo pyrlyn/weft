@@ -14,7 +14,7 @@
   "devDependencies": {
     "@weft/catalog": "workspace:*",
     "fast-check": "4.10.2",
-    "react": "19.3.0",
+    "react": "19.3.1",
     "react-dom": "19.3.0"
   }
 }
