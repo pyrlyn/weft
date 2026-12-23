@@ -5,7 +5,7 @@
   "license": "Apache-2.0",
   "type": "module",
   "devDependencies": {
-    "@babel/core": "7.29.17",
+    "@babel/core": "7.29.20",
     "@types/babel__core": "7.20.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
