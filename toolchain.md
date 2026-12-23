@@ -16,6 +16,7 @@
 | Open Design | https://open-design.ai | Hosts the plugin (`plugins/open-design`); no test needs it | https://github.com/nexu-io/open-design |
 | The coding agent | https://github.com/pyrlyn/cox (`cox plugin install plugins/cox`) | Hosts the plugin (`plugins/cox`); no test needs it, the end-to-end test loads the module with the coding agent's engine | https://github.com/pyrlyn/cox |
 | cargo-nextest | mise | Runs the Rust tests | https://github.com/nextest-rs/nextest |
+| sccache | mise | Caches Rust compilation in the CI gate job on the shared R2 bucket (`docs/sccache.md`) | https://github.com/mozilla/sccache |
 | jactionlint | mise (`github:jdx/jactionlint`) | Lints the workflows (CI, the pre-push hook and `mise x -- jactionlint`) | https://github.com/jdx/jactionlint |
 | hk | mise | Runs jactionlint as a pre-push hook (`hk.pkl`) | https://github.com/jdx/hk |
 | shellcheck | mise | Checks `run:` scripts inside jactionlint | https://github.com/koalaman/shellcheck |
@@ -43,6 +44,7 @@
 | github:wasm-bindgen/wasm-bindgen | global | https://github.com/wasm-bindgen/wasm-bindgen | WebAssembly JS glue |
 | npm:@napi-rs/cli | global | https://github.com/napi-rs/napi-rs | Native addon builds |
 | cargo:cargo-nextest | global | https://github.com/nextest-rs/nextest | Rust test runner |
+| aqua:mozilla/sccache | global | https://github.com/mozilla/sccache | Rust compiler cache in CI |
 | aqua:yonaskolb/XcodeGen | global | https://github.com/yonaskolb/XcodeGen | Xcode projects of `plugins/xcode` and `studio/macos` |
 | uv | global | https://github.com/astral-sh/uv | Backend for the `pipx:` tools |
 | pipx:translate-toolkit | global | https://github.com/translate/translate | Localization converters and checks |
