@@ -24,7 +24,7 @@ _testsSkipped: "vars.SKIP_CI_TESTS == 'true' || env.SKIP_CI_TESTS == 'true'"
 _testsRun:     "vars.SKIP_CI_TESTS != 'true' && env.SKIP_CI_TESTS != 'true'"
 
 _miseVersion:   "2026.11.14" // same mise binary as pyrlyn/rtok
-_dotnetVersion: "10.0.402"
+_dotnetVersion: "10.0.405"
 
 workflows: pipeline: githubactions.#Workflow & {
 	name: "pipeline"
