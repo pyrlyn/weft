@@ -2,3 +2,8 @@
 # The default profile applies. `baseline: auto` hides the findings recorded in
 # .github/jactionlint-baseline.json; refresh it with `mise x -- jactionlint --baseline-write`.
 baseline: auto
+
+ignores:
+  - rule: dangerous-triggers
+    file: .github/workflows/ci-command.yml
+    reason: The shared workflow checks the access of the comment's author and never runs code of the pull request.
