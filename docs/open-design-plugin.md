@@ -1,3 +1,10 @@
+---
+title: "The Open Design plugin"
+tags:
+  - weft
+  - guide
+---
+
 # The Open Design plugin
 
 The `weft` plugin for [Open Design](https://open-design.ai) gives its agent the same Weft features as the [Claude Code](claude-code-plugin.md) and [Cursor](cursor-plugin.md) plugins, from the same bundled scripts, and one more: it turns a design system into Weft design tokens.

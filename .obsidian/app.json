@@ -1,0 +1,22 @@
+{
+  "useMarkdownLinks": true,
+  "newLinkFormat": "relative",
+  "newFileLocation": "folder",
+  "newFileFolderPath": "docs",
+  "attachmentFolderPath": "docs/assets",
+  "alwaysUpdateLinks": true,
+  "userIgnoreFilters": [
+    "node_modules/",
+    "target/",
+    "dist/",
+    ".moon/cache/",
+    ".build/",
+    ".swiftpm/",
+    "DerivedData/",
+    "packages/core/wasm/",
+    "packages/core/wasm-web/",
+    "packages/core/native/",
+    "packages/visual/diffs/",
+    "bench/results/"
+  ]
+}

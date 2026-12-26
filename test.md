@@ -1,3 +1,10 @@
+---
+title: "Quality test"
+tags:
+  - weft
+  - reference
+---
+
 # Quality test
 
 Translations: [Russian](docs/ru/test.md), [Ukrainian](docs/uk/test.md).

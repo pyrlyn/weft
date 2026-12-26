@@ -1,3 +1,10 @@
+---
+title: "Catalogs"
+tags:
+  - weft
+  - reference
+---
+
 # Catalogs
 
 Known catalogs that extend the core catalog `weft-core`, and the prefixes they take. The list is kept by the maintainer of this repository. To add a catalog, open a pull request that adds a row; [Publishing a catalog](publishing-catalogs.md) explains how to make and publish one.
