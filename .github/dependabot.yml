@@ -2,7 +2,7 @@
 version: 2
 updates:
   - package-ecosystem: github-actions
-    directory: "/"
+    directories: ["/.github/actions/*"] # the workflow files are generated, their pins come from pyrlyn/ci
     schedule:
       interval: weekly
     cooldown:

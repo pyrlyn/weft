@@ -1,7 +1,6 @@
 package ci
 
 import (
-	"cue.dev/x/githubactions"
 	shared "github.com/pyrlyn/ci/steps"
 )
 
@@ -12,14 +11,14 @@ import (
 // shared filter in scripts/ci/sync_docs.py plus README.md. On a v* tag or release the card's
 // `version:` is set from the tag. Auth: the SITE_DEPLOY_KEY deploy key on pyrlyn/landings;
 // GITHUB_TOKEN stays read-only.
-workflows: "sync-docs": githubactions.#Workflow & {
+workflows: "sync-docs": {
 	name: "sync-docs"
 	on: {
 		push: {
 			branches: ["main"]
 			// Path filters are not evaluated for tag pushes, so every v* tag syncs.
-			paths: [docsGlob, ".github/workflows/sync-docs.yml"]
-			tags: ["v*"]
+			paths: [_docsGlob, ".github/workflows/sync-docs.yml"]
+			tags:  ["v*"]
 		}
 		// A tag pushed with GITHUB_TOKEN triggers no workflow, so also sync when a release is published.
 		release: types: ["published"]
@@ -40,9 +39,9 @@ workflows: "sync-docs": githubactions.#Workflow & {
 			shared.#Checkout & {with: {path: "source", "persist-credentials": false}},
 			shared.#Checkout & {
 				with: {
-					repository:   "pyrlyn/landings"
-					"ssh-key":    "${{ secrets.SITE_DEPLOY_KEY }}"
-					path:         "site"
+					repository: "pyrlyn/landings"
+					"ssh-key":  "${{ secrets.SITE_DEPLOY_KEY }}"
+					path:       "site"
 				}
 			},
 			{
@@ -82,4 +81,4 @@ workflows: "sync-docs": githubactions.#Workflow & {
 	}
 }
 
-docsGlob: "docs/**"
+_docsGlob: "docs/**"
