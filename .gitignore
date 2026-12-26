@@ -28,5 +28,5 @@ plugins/xcode/editor-extension/Generated/
 .env
 .env.local
 
-# Checkout of github.com/pyrlyn/ci used by scripts/ci/cue-ci.sh (CUE module replace).
+# Checkout of github.com/pyrlyn/ci used by ci/cue/gen.sh (CUE module replace).
 /ci/cue/.deps/
