@@ -708,12 +708,15 @@ fn apply_one(
             index,
             ..
         } => {
-            find_or_fail(root, parent, "parent")?;
+            let parent_loc = find_or_fail(root, parent, "parent")?;
             let loc = find_or_fail(root, id, "id")?;
             let Some((last, from_loc)) = loc.split_last() else {
                 return Err(root_failure("moved", at("id")));
             };
-            if node_ref(root, &loc).is_some_and(|n| find(n, parent).is_some()) {
+            // The root (a fragment's own name) is never inside the moved element.
+            if !parent_loc.is_empty()
+                && node_ref(root, &loc).is_some_and(|n| find(n, parent).is_some())
+            {
                 return Err(vec![
                     Diagnostic::new(
                         Code::W506,
@@ -755,7 +758,14 @@ fn apply_one(
         }
     };
     // The moved element held no element with the parent's id, so the first match is unchanged.
-    let Some(target) = find(root, parent_id).and_then(|loc| node_mut(root, &loc)) else {
+    // A fragment's own name addresses its root, which has no id for `find` to match, as in
+    // `find_or_fail` above.
+    let target_loc = if fragment == Some(parent_id.as_str()) {
+        Some(vec![])
+    } else {
+        find(root, parent_id)
+    };
+    let Some(target) = target_loc.and_then(|loc| node_mut(root, &loc)) else {
         return Ok(());
     };
     insert_into(target, slot.as_deref(), *index, options.catalog, &at, moved)
