@@ -49,8 +49,8 @@ run = "ptools sweep --days 1 --dry-run"
 # CI workflows (ci/cue). .github/workflows/{pipeline,ci-command,sync-docs}.yml are generated; never edit them.
 [tasks."ci:gen"]
 description = "Vet ci/cue and regenerate .github/workflows/{pipeline,ci-command,sync-docs}.yml"
-run = "bash scripts/ci/cue-ci.sh gen"
+run = "bash ci/cue/gen.sh gen"
 
 [tasks."ci:check"]
 description = "Vet ci/cue, regenerate the workflows and fail when they differ from the committed files"
-run = "bash scripts/ci/cue-ci.sh check"
+run = "bash ci/cue/gen.sh check"

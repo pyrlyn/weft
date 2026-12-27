@@ -1,6 +1,7 @@
 // GitHub Actions workflows of weft. .github/workflows/{pipeline,ci-command,sync-docs}.yml are generated
 // from this package with `mise run ci:gen`; `mise run ci:check` fails when they differ from the
-// committed files. Edit this file, never the YAML.
+// committed files. Edit these files, never the YAML. The rules every repository shares (when CI starts,
+// concurrency, the stop step, the manual result) and the action pins come from github.com/pyrlyn/ci.
 //
 // Order of the pipeline: the linters and other quick checks on Linux, then the macOS merge gate and
 // Windows, then SonarQube Cloud. A failed job stops the rest. A pull request starts it once, when it
@@ -10,15 +11,9 @@
 package ci
 
 import (
-	"cue.dev/x/githubactions"
+	rules "github.com/pyrlyn/ci/pipeline"
 	shared "github.com/pyrlyn/ci/steps"
 )
-
-// Action pins that the shared github.com/pyrlyn/ci module (package steps) does not carry yet.
-_actions: {
-	setupDotnet:    "actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73"    // v6.1.0
-	uploadArtifact: "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9" // v7.0.2
-}
 
 // Xcode on the macOS gate: the GitHub-hosted `xcode-27` image, unless the MACOS_RUNNER variable
 // names another runner (for example the self-hosted `xcode-27-local`). Fork pull requests always
@@ -29,74 +24,44 @@ _macosRunner: "${{ (vars.MACOS_RUNNER != '' && vars.MACOS_RUNNER != 'hosted' && 
 _testsSkipped: "vars.SKIP_CI_TESTS == 'true' || env.SKIP_CI_TESTS == 'true'"
 _testsRun:     "vars.SKIP_CI_TESTS != 'true' && env.SKIP_CI_TESTS != 'true'"
 
-_miseVersion:   "2026.11.14" // same mise binary as pyrlyn/rtok
 _dotnetVersion: "10.0.405"
-
-// Shared workflows and the stop action of pyrlyn/ci, at one commit.
-_ciSha: "6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106"
-
-// Draft pull requests skip every job until marked ready (the trigger lists ready_for_review).
-_notDraft: "github.event_name != 'pull_request' || !github.event.pull_request.draft"
-
-// Last step of a job that has others beside it: a failure cancels the whole run. The job needs
-// `actions: write`.
-_stopRun: {
-	if:   "failure()"
-	uses: "pyrlyn/ci/.github/actions/stop-run@\(_ciSha)"
-}
-_stopPermissions: {
-	contents: "read"
-	actions:  "write"
-}
 
 // The jobs of the first stage.
 _checks: ["cue", "jactionlint", "lint"]
 
-workflows: pipeline: githubactions.#Workflow & {
+workflows: pipeline: {
 	name: "pipeline"
 	on: {
 		push: branches:      ["main"]
-		pull_request: types: ["opened", "reopened", "ready_for_review"]
+		pull_request: types: rules.#PullRequestTypes
 		schedule:          [{cron: "17 4 * * 1"}]
 		workflow_dispatch: {}
 	}
 	// A pull request and the manual runs of its branch share a group. Runs of main wait in a queue.
-	concurrency: {
-		group:                "pipeline-${{ github.event.pull_request.head.label || format('{0}:{1}', github.repository_owner, github.ref_name) }}"
+	concurrency: rules.#Concurrency & {
+		#prefix:              "pipeline"
 		"cancel-in-progress": "${{ github.ref != 'refs/heads/main' }}"
 	}
 	permissions: contents: "read"
 
 	jobs: {
 		// The generated YAML must match ci/cue.
-		cue: {
-			name:              "cue"
-			if:                _notDraft
-			"runs-on":         "ubuntu-latest"
-			"timeout-minutes": 10
-			permissions:       _stopPermissions
-			steps: [
-				shared.#Checkout & {with: "persist-credentials": false},
-				shared.#MiseInstall & {with: version: _miseVersion},
-				{name: "Vet ci/cue and check the generated workflows", run: "mise run ci:check"},
-				_stopRun,
-			]
-		}
+		cue: rules.#Generated & {name: "cue", #stopRun: true}
 
 		// The workflow lint the pre-push hook (hk.pkl) runs; mise.toml pins jactionlint and shellcheck.
 		jactionlint: {
 			name:              "jactionlint"
-			if:                _notDraft
+			if:                rules.#NotDraft
 			"runs-on":         "ubuntu-latest"
 			"timeout-minutes": 10
-			permissions:       _stopPermissions
+			permissions:       rules.#StopPermissions
 			// Only the two tools below are installed; mise must not pull the rest of mise.toml.
 			env: MISE_AUTO_INSTALL: "false"
 			steps: [
 				shared.#Checkout & {with: "persist-credentials": false},
-				shared.#MiseInstall & {with: {version: _miseVersion, install_args: "github:jdx/jactionlint shellcheck"}},
+				shared.#MiseInstall & {with: {install_args: "github:jdx/jactionlint shellcheck"}},
 				{run: "jactionlint --color"},
-				_stopRun,
+				rules.#StopRun,
 			]
 		}
 
@@ -105,18 +70,18 @@ workflows: pipeline: githubactions.#Workflow & {
 		// it has to see the macOS code.
 		lint: {
 			name:              "lint"
-			if:                _notDraft
+			if:                rules.#NotDraft
 			"runs-on":         "ubuntu-latest"
 			"timeout-minutes": 45
-			permissions:       _stopPermissions
+			permissions:       rules.#StopPermissions
 			steps: [
 				// Full history for moon's change detection, as in the merge gate.
 				shared.#Checkout & {with: {"fetch-depth": 0, "persist-credentials": false}},
-				shared.#MiseInstall & {with: version: _miseVersion},
+				shared.#MiseInstall,
 				{run: "cargo fmt --all --check"},
 				{run: "pnpm install --frozen-lockfile"},
 				{run: "moon run root:lint root:typecheck"},
-				_stopRun,
+				rules.#StopRun,
 			]
 		}
 
@@ -130,12 +95,12 @@ workflows: pipeline: githubactions.#Workflow & {
 			if:                "vars.MACOS_CI_DISABLED != 'true'"
 			"runs-on":         _macosRunner
 			"timeout-minutes": 180
-			permissions:       _stopPermissions
+			permissions:       rules.#StopPermissions
 			steps: [
 				// Full history: moon's change detection diffs against the merge base and
 				// a shallow checkout makes that fail (git exits 128 on the missing base).
 				shared.#Checkout & {with: {"fetch-depth": 0, "persist-credentials": false}},
-				shared.#MiseInstall & {with: version: _miseVersion},
+				shared.#MiseInstall,
 				{uses: "./.github/actions/setup-xcode"},
 				{run: "pnpm install --frozen-lockfile"},
 				{run: "pnpm exec playwright install chromium"},
@@ -159,7 +124,7 @@ workflows: pipeline: githubactions.#Workflow & {
 					run: "moon run :test"
 				},
 				{name: "The merge gate, runtime legs", run: "moon run root:runtimes"},
-				_stopRun,
+				rules.#StopRun,
 			]
 		}
 
@@ -169,16 +134,16 @@ workflows: pipeline: githubactions.#Workflow & {
 			needs:             _checks
 			"runs-on":         "windows-latest"
 			"timeout-minutes": 30
-			permissions:       _stopPermissions
+			permissions:       rules.#StopPermissions
 			env: {
 				DOTNET_CLI_TELEMETRY_OPTOUT: "1"
 				DOTNET_NOLOGO:               "1"
 			}
 			steps: [
 				shared.#Checkout & {with: "persist-credentials": false},
-				{uses: _actions.setupDotnet, with: "dotnet-version": _dotnetVersion},
+				{uses: shared.#Actions.setupDotnet.ref, with: "dotnet-version": _dotnetVersion},
 				{run: "dotnet build crates/weft-winui/windows/WeftScreens.csproj --configuration Release"},
-				_stopRun,
+				rules.#StopRun,
 			]
 		}
 
@@ -188,7 +153,7 @@ workflows: pipeline: githubactions.#Workflow & {
 			needs:             _checks
 			"runs-on":         "windows-latest"
 			"timeout-minutes": 90
-			permissions:       _stopPermissions
+			permissions:       rules.#StopPermissions
 			env: {
 				// mise shims that cargo and pnpm run through install skipped tools; unauthenticated
 				// that hits GitHub's 60/hour limit.
@@ -198,8 +163,8 @@ workflows: pipeline: githubactions.#Workflow & {
 			}
 			steps: [
 				shared.#Checkout & {with: "persist-credentials": false},
-				shared.#MiseInstall & {with: {version: _miseVersion, install_args: "node pnpm rust cargo:cargo-nextest"}},
-				{uses: _actions.setupDotnet, with: "dotnet-version": _dotnetVersion},
+				shared.#MiseInstall & {with: {install_args: "node pnpm rust cargo:cargo-nextest"}},
+				{uses: shared.#Actions.setupDotnet.ref, with: "dotnet-version": _dotnetVersion},
 				{run: "pnpm install --frozen-lockfile"},
 				{
 					name: "tests skipped (SKIP_CI_TESTS)"
@@ -220,14 +185,14 @@ workflows: pipeline: githubactions.#Workflow & {
 				{
 					name: "Window capture"
 					if:   "always()"
-					uses: _actions.uploadArtifact
+					uses: shared.#Actions.uploadArtifact.ref
 					with: {
 						name:                "weft-studio-windows"
 						path:                "target/weft-studio-windows.png"
 						"if-no-files-found": "ignore"
 					}
 				},
-				_stopRun,
+				rules.#StopRun,
 			]
 		}
 
@@ -236,14 +201,14 @@ workflows: pipeline: githubactions.#Workflow & {
 		sonar: {
 			name:              "SonarQube Cloud"
 			needs:             ["gate", "winui", "studio-windows"]
-			if:                "!failure() && !cancelled() && (\(_notDraft)) && github.repository == 'pyrlyn/weft' && github.actor != 'dependabot[bot]' && (github.event_name == 'push' && github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]'))"
+			if:                "!failure() && !cancelled() && (\(rules.#NotDraft)) && github.repository == 'pyrlyn/weft' && github.actor != 'dependabot[bot]' && (github.event_name == 'push' && github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]'))"
 			"runs-on":         "ubuntu-24.04"
 			"timeout-minutes": 15
 			steps: [
 				shared.#Checkout & {with: {"fetch-depth": 0, "persist-credentials": false}},
 				{
 					name: "SonarQube Cloud analysis"
-					uses: "SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079" // v9.0.0
+					uses: shared.#Actions.sonar.ref
 					env: SONAR_TOKEN: "${{ secrets.SONAR_TOKEN }}"
 				},
 			]
@@ -258,7 +223,7 @@ workflows: pipeline: githubactions.#Workflow & {
 			"runs-on":         "ubuntu-latest"
 			"timeout-minutes": 5
 			needs:             [for j in _checks {j}, "gate"]
-			if:                "always() && (\(_notDraft))"
+			if:                "always() && (\(rules.#NotDraft))"
 			steps: [{
 				name: "Required jobs passed"
 				env: {
@@ -278,40 +243,9 @@ workflows: pipeline: githubactions.#Workflow & {
 			}]
 		}
 
-		"manual-result": {
-			name:  "manual result"
+		"manual-result": rules.#ManualResult & {
 			needs: [for j in _checks {j}, "gate", "winui", "studio-windows", "sonar", "required"]
-			if:    "always() && github.event_name == 'workflow_dispatch'"
-			permissions: statuses: "write"
-			uses: "pyrlyn/ci/.github/workflows/ci-report.yml@\(_ciSha)"
-			with: {
-				needs:    "${{ toJSON(needs) }}"
-				required: "pipeline / gate=required"
-			}
+			with: required: "pipeline / gate=required"
 		}
-	}
-}
-
-// Comment `/ci`, `run ci` or `запусти ci` on a pull request to run pipeline.yml for its last commit.
-// Needs write access to the repository. GitHub starts this workflow from the default branch. The
-// shared workflow checks the author's access and never runs code of the pull request.
-workflows: "ci-command": githubactions.#Workflow & {
-	name: "CI command"
-	on: issue_comment: types: ["created"]
-	permissions: {}
-	// One group per comment, so that a later comment never drops the command.
-	concurrency: {
-		group:                "ci-command-${{ github.event.comment.id }}"
-		"cancel-in-progress": true
-	}
-	jobs: command: {
-		permissions: {
-			actions:         "write"
-			contents:        "read"
-			"pull-requests": "write"
-			statuses:        "write"
-		}
-		uses: "pyrlyn/ci/.github/workflows/ci-command.yml@\(_ciSha)"
-		with: workflows: "pipeline.yml"
 	}
 }

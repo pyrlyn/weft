@@ -54,3 +54,14 @@ mise x -- hk install --mise            # install the pre-push hook once per clon
 **SwiftUI screenshots and the simulator.** `packages/visual/test/swiftui.test.ts` drives one iOS Simulator app id, so concurrent runs must not share a device. `WEFT_SIMULATOR=shared` (default) serialises runs on one device with a lock in `~/Library/Caches/weft-visual/`; `WEFT_SIMULATOR=own` gives your worktree a device named `weft-visual-<worktree folder>`. When you work in a worktree while other agents may run the suite, use `own`, and delete the device with `xcrun simctl delete weft-visual-<folder>` when you remove the worktree (list them with `xcrun simctl list devices | grep weft-visual-`). Details in `packages/visual/README.md`.
 
 Tasks live in `moon.yml` (root checks) and `.moon/tasks/all.yml` (the `test` task every package inherits). A task's `inputs` must list every file it reads, or moon serves a stale cached result. The converse also holds: a folder that a run writes into must be excluded from the globs that cover it (`!**/node_modules/**`, `!/packages/core/native/**` and `!/packages/visual/diffs/**` are in the inherited `test` task), or the run changes its own hash and is never served from the cache. Check a new task with two runs in a row. `root:wasm` and `root:native` list the crates they are built from (the file groups in the root `moon.yml`), not `crates/**/*`; `tooling/test/inputs.test.ts` compares the lists with `cargo metadata` and with the `include_str!` paths in the sources, so a new dependency or include fails the test until the groups are updated.
+
+## CI workflows
+
+`.github/workflows/*.yml` are generated from the CUE package in `ci/cue`, which takes the shared
+rules from [pyrlyn/ci](https://github.com/pyrlyn/ci). Edit the CUE, never the YAML:
+
+```bash
+bash ci/cue/gen.sh         # write the workflows
+bash ci/cue/gen.sh check   # fail when they differ
+bash ci/cue/gen.sh update  # take the newest pyrlyn/ci, then write them
+```
