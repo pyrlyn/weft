@@ -33,7 +33,7 @@ uv = "0.13.16"
 # Runs jactionlint as a pre-push hook (hk.pkl); install it once per clone with `mise x -- hk install --mise`.
 hk = "2.5.0"
 # Generates .github/workflows/{pipeline,ci-command,sync-docs}.yml from ci/cue (mise run ci:gen).
-cue = "0.18.0"
+cue = "0.18.1"
 # jactionlint checks `run:` scripts with it; without a pin the global mise shim has no version and the lint errors out.
 shellcheck = "0.11.0"
 
