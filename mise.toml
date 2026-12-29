@@ -28,13 +28,13 @@ bun = "1.4.5"
 uv = "0.13.16"
 # Translate Toolkit: localization file converters and checks (po2json, pofilter, pocount). Not in the mise registry.
 "pipx:translate-toolkit" = "3.20.0"
-# Lints the workflows: the pre-push hook (hk.pkl) and `mise x -- jactionlint`. The local mise registry lacks the short name.
-"github:jdx/jactionlint" = "2.0.2"
-# Runs jactionlint as a pre-push hook (hk.pkl); install it once per clone with `mise x -- hk install --mise`.
+# Lints the workflows: the pre-push hook (hk.pkl) and `mise x -- arbitre`. The local mise registry lacks the short name.
+"github:jdx/arbitre" = "3.2.0"
+# Runs arbitre as a pre-push hook (hk.pkl); install it once per clone with `mise x -- hk install --mise`.
 hk = "2.5.0"
 # Generates .github/workflows/{pipeline,ci-command,sync-docs}.yml from ci/cue (mise run ci:gen).
 cue = "0.18.0"
-# jactionlint checks `run:` scripts with it; without a pin the global mise shim has no version and the lint errors out.
+# arbitre checks `run:` scripts with it; without a pin the global mise shim has no version and the lint errors out.
 shellcheck = "0.11.0"
 
 

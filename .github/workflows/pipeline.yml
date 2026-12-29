@@ -41,7 +41,7 @@ jobs:
       - if: failure()
         uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
   jactionlint:
-    name: jactionlint
+    name: arbitre
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -57,8 +57,8 @@ jobs:
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: "2026.11.14"
-          install_args: github:jdx/jactionlint shellcheck
-      - run: jactionlint --color
+          install_args: github:jdx/arbitre shellcheck
+      - run: arbitre --color
       - if: failure()
         uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
   lint:
@@ -224,7 +224,7 @@ jobs:
           GATE_RESULT: ${{ needs.gate.result }}
           MACOS_DISABLED: ${{ vars.MACOS_CI_DISABLED }}
         run: |-
-          for r in "cue $CUE_RESULT" "jactionlint $JACTIONLINT_RESULT" "lint $LINT_RESULT"; do
+          for r in "cue $CUE_RESULT" "arbitre $JACTIONLINT_RESULT" "lint $LINT_RESULT"; do
             [ "${r#* }" = success ] || { echo "::error::$r"; exit 1; }
           done
           if [ "$GATE_RESULT" = skipped ] && [ "$MACOS_DISABLED" = true ]; then exit 0; fi
