@@ -192,7 +192,7 @@ jobs:
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: "2026.11.14"
-          install_args: node pnpm rust cargo:cargo-nextest
+          install_args: node pnpm rust aqua:mozilla/sccache cargo:cargo-nextest
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 10.0.405

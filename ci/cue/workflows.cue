@@ -203,7 +203,7 @@ workflows: pipeline: {
 			}
 			steps: [
 				shared.#Checkout & {with: "persist-credentials": false},
-				shared.#MiseInstall & {with: {install_args: "node pnpm rust cargo:cargo-nextest"}},
+				shared.#MiseInstall & {with: {install_args: "node pnpm rust aqua:mozilla/sccache cargo:cargo-nextest"}},
 				{uses: shared.#Actions.setupDotnet.ref, with: "dotnet-version": _dotnetVersion},
 				{run: "pnpm install --frozen-lockfile"},
 				{

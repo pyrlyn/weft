@@ -30,5 +30,7 @@ wrapper.
 ## Limitations
 
 - The Windows jobs (`winui`, `studio-windows`) run without sccache.
+  Those jobs still install sccache before cargo-nextest, because mise requires sccache as an
+  install dependency of cargo-nextest when sccache is pinned.
 - Build-script outputs, proc-macro and binary linking, and `cdylib` crates are not cached.
 - Incremental compilation is off in the `gate` job.
