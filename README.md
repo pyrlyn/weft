@@ -1,11 +1,4 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
-    <img src="assets/logo.svg" alt="weft logo" width="96" height="96">
-  </picture>
-</p>
-
-# Weft
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg"><img src="assets/logo.svg" width="32" height="32" align="absmiddle" alt=""></picture> Weft</h1>
 
 An open format for describing user interfaces that AI agents can read, write, validate and patch.
 
