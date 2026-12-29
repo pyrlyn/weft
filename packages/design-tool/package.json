@@ -11,6 +11,6 @@
     "@weft/catalog": "workspace:*",
     "@weft/core": "workspace:*",
     "@weft/from-aria": "workspace:*",
-    "zod": "4.6.5"
+    "zod": "4.6.7"
   }
 }
