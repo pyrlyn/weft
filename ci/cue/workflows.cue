@@ -87,7 +87,7 @@ workflows: pipeline: {
 		// The generated YAML must match ci/cue.
 		cue: rules.#Generated & {name: "cue", #stopRun: true}
 
-		// The workflow lint the pre-push hook (hk.pkl) runs; mise.toml pins jactionlint and shellcheck.
+		// The workflow lint the pre-push hook (hk.pkl) runs; mise.toml pins arbitre and shellcheck.
 		jactionlint: {
 			name:              "jactionlint"
 			if:                rules.#NotDraft
@@ -98,8 +98,8 @@ workflows: pipeline: {
 			env: MISE_AUTO_INSTALL: "false"
 			steps: [
 				shared.#Checkout & {with: "persist-credentials": false},
-				shared.#MiseInstall & {with: {install_args: "github:jdx/jactionlint shellcheck"}},
-				{run: "jactionlint --color"},
+				shared.#MiseInstall & {with: {install_args: "github:jdx/arbitre shellcheck"}},
+				{run: "arbitre --color"},
 				rules.#StopRun,
 			]
 		}
@@ -274,7 +274,7 @@ workflows: pipeline: {
 					MACOS_DISABLED:     "${{ vars.MACOS_CI_DISABLED }}"
 				}
 				run: """
-					for r in "cue $CUE_RESULT" "jactionlint $JACTIONLINT_RESULT" "lint $LINT_RESULT"; do
+					for r in "cue $CUE_RESULT" "arbitre $JACTIONLINT_RESULT" "lint $LINT_RESULT"; do
 					  [ "${r#* }" = success ] || { echo "::error::$r"; exit 1; }
 					done
 					if [ "$GATE_RESULT" = skipped ] && [ "$MACOS_DISABLED" = true ]; then exit 0; fi

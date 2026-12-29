@@ -17,9 +17,9 @@
 | The coding agent | https://github.com/pyrlyn/cox (`cox plugin install plugins/cox`) | Hosts the plugin (`plugins/cox`); no test needs it, the end-to-end test loads the module with the coding agent's engine | https://github.com/pyrlyn/cox |
 | cargo-nextest | mise | Runs the Rust tests | https://github.com/nextest-rs/nextest |
 | sccache | mise | Caches Rust compilation in the CI gate job on the shared R2 bucket (`docs/sccache.md`) | https://github.com/mozilla/sccache |
-| jactionlint | mise (`github:jdx/jactionlint`) | Lints the workflows (CI, the pre-push hook and `mise x -- jactionlint`) | https://github.com/jdx/jactionlint |
-| hk | mise | Runs jactionlint as a pre-push hook (`hk.pkl`) | https://github.com/jdx/hk |
-| shellcheck | mise | Checks `run:` scripts inside jactionlint | https://github.com/koalaman/shellcheck |
+| arbitre | mise (`github:jdx/arbitre`) | Lints the workflows (CI, the pre-push hook and `mise x -- arbitre`) | https://github.com/jdx/arbitre |
+| hk | mise | Runs arbitre as a pre-push hook (`hk.pkl`) | https://github.com/jdx/hk |
+| shellcheck | mise | Checks `run:` scripts inside arbitre | https://github.com/koalaman/shellcheck |
 | cargo-insta | `cargo install cargo-insta` (optional) | Reviews changed snapshots (`cargo insta review`); the tests run without it | https://github.com/mitsuhiko/insta |
 | Xcode (`xcrun swiftc`, `xcodebuild`, `swift`) | Mac App Store | Typechecks the Swift that weft-swiftui generates, for iOS 17 and macOS 14, and builds the SwiftPM plugins, the sample projects and the Source Editor Extension (`plugins/xcode`), and WeftStudio for macOS (`studio/macos`, arm64); those tests skip without it | https://developer.apple.com/xcode/ |
 | XcodeGen | mise | Generates the `.xcodeproj` of the Xcode sample, of the Source Editor Extension (`plugins/xcode`) and of WeftStudio for macOS (`studio/macos`) from YAML, so no project file is committed | https://github.com/yonaskolb/XcodeGen |
@@ -48,9 +48,9 @@
 | aqua:yonaskolb/XcodeGen | global | https://github.com/yonaskolb/XcodeGen | Xcode projects of `plugins/xcode` and `studio/macos` |
 | uv | global | https://github.com/astral-sh/uv | Backend for the `pipx:` tools |
 | pipx:translate-toolkit | global | https://github.com/translate/translate | Localization converters and checks |
-| github:jdx/jactionlint | global | https://github.com/jdx/jactionlint | Workflow lint |
+| github:jdx/arbitre | global | https://github.com/jdx/arbitre | Workflow lint |
 | hk | global | https://github.com/jdx/hk | Pre-push hook runner |
-| shellcheck | global | https://github.com/koalaman/shellcheck | Shell checks inside jactionlint |
+| shellcheck | global | https://github.com/koalaman/shellcheck | Shell checks inside arbitre |
 
 ## cargo
 
