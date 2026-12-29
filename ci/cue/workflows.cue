@@ -4,7 +4,7 @@
 // concurrency, the stop step, the manual result) and the action pins come from github.com/pyrlyn/ci.
 //
 // Order of the pipeline: the linters and other quick checks on Linux, then the macOS merge gate and
-// Windows, then SonarQube Cloud. A failed job stops the rest. A pull request starts it once, when it
+// Windows. SonarQube Cloud analyzes the repository automatically. A failed job stops the rest. A pull request starts it once, when it
 // is opened or marked ready for review; drafts and later pushes start nothing. Comment `/ci` or
 // `run ci` on the pull request to run it for the last commit. GitHub does not count such a run on
 // the pull request, so `manual-result` copies its result to the commit, the required check included.
@@ -196,24 +196,6 @@ workflows: pipeline: {
 			]
 		}
 
-		// Last and alone, so that it runs only on a green build and cannot stop the merge gate. The
-		// macOS gate may be skipped (MACOS_CI_DISABLED), so `needs` alone would skip this job then.
-		sonar: {
-			name:              "SonarQube Cloud"
-			needs:             ["gate", "winui", "studio-windows"]
-			if:                "!failure() && !cancelled() && (\(rules.#NotDraft)) && github.repository == 'pyrlyn/weft' && github.actor != 'dependabot[bot]' && (github.event_name == 'push' && github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]'))"
-			"runs-on":         "ubuntu-24.04"
-			"timeout-minutes": 15
-			steps: [
-				shared.#Checkout & {with: {"fetch-depth": 0, "persist-credentials": false}},
-				{
-					name: "SonarQube Cloud analysis"
-					uses: shared.#Actions.sonar.ref
-					env: SONAR_TOKEN: "${{ secrets.SONAR_TOKEN }}"
-				},
-			]
-		}
-
 		// The required check of the protect-main ruleset. It keeps the name `pipeline / gate` that
 		// the old reusable pyrlyn/ci workflow produced, so the ruleset does not change. It passes
 		// when the first stage is green and the macOS gate is green, or skipped by MACOS_CI_DISABLED. A
@@ -244,7 +226,7 @@ workflows: pipeline: {
 		}
 
 		"manual-result": rules.#ManualResult & {
-			needs: [for j in _checks {j}, "gate", "winui", "studio-windows", "sonar", "required"]
+			needs: [for j in _checks {j}, "gate", "winui", "studio-windows", "required"]
 			with: required: "pipeline / gate=required"
 		}
 	}
