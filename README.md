@@ -1,3 +1,6 @@
+> [!WARNING]
+> **In development.** This project has no stable release yet.
+
 # Weft
 
 An open format for describing user interfaces that AI agents can read, write, validate and patch.
