@@ -1,9 +1,14 @@
 # No versions here: node and pnpm come from mise, so moon uses them from PATH instead of installing its own.
+# Moon 2.5.6 still defaults to the retired moonrepo GHCR namespace. Keep its exact
+# built-in plugin versions, but use their current upstream titon registry paths.
 javascript:
+  plugin: registry://ghcr.io/titon/javascript_toolchain:1.3.1
   packageManager: 'pnpm'
   # package.json scripts are not tasks; tasks live in moon.yml and .moon/tasks.
   inferTasksFromScripts: false
   # Workspace links are declared by hand in package.json; moon must not rewrite them.
   syncProjectWorkspaceDependencies: false
-node: {}
-pnpm: {}
+node:
+  plugin: registry://ghcr.io/titon/node_toolchain:1.0.4
+pnpm:
+  plugin: registry://ghcr.io/titon/node_depman_toolchain:1.1.0
