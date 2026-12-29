@@ -1,6 +1,6 @@
-# jactionlint configuration: https://github.com/jdx/jactionlint/blob/main/docs/config.md
+# arbitre configuration: https://github.com/jdx/arbitre/blob/main/docs/config.md
 # The default profile applies. `baseline: auto` hides the findings recorded in
-# .github/jactionlint-baseline.json; refresh it with `mise x -- jactionlint --baseline-write`.
+# .github/arbitre-baseline.json; refresh it with `mise x -- arbitre --baseline-write`.
 baseline: auto
 
 ignores:

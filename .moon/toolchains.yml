@@ -5,5 +5,9 @@ javascript:
   inferTasksFromScripts: false
   # Workspace links are declared by hand in package.json; moon must not rewrite them.
   syncProjectWorkspaceDependencies: false
-node: {}
-pnpm: {}
+  # ghcr.io/moonrepo/javascript_toolchain returns 403 (not authorized); load the same plugin version from GitHub releases.
+  plugin: 'https://github.com/moonrepo/plugins/releases/download/javascript_toolchain-v1.3.1/javascript_toolchain.wasm'
+node:
+  plugin: 'https://github.com/moonrepo/plugins/releases/download/node_toolchain-v1.0.0/node_toolchain.wasm'
+pnpm:
+  plugin: 'https://github.com/moonrepo/plugins/releases/download/node_depman_toolchain-v1.1.0/node_depman_toolchain.wasm'
