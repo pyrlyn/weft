@@ -30,3 +30,5 @@ moon run :test root:typecheck root:lint root:rust-test root:rust-lint root:runti
 ```
 
 `moon run root:runtimes` runs the `@weft/core` and `@weft/catalog` suites on Node, Deno, Bun and headless Chromium (`pnpm exec playwright install chromium` once). The browser leg skips the suites that read files (listed in `runtimes/vitest.config.ts`); the other three run everything.
+
+On a pull request CI runs the quick checks on Linux first, then this full check on macOS and the Windows jobs. It starts by itself only when the pull request is opened or marked ready for review; comment `/ci` or `run ci` on it to run CI again for the last commit.

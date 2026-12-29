@@ -208,3 +208,42 @@ fn context_for_names_the_use_not_an_id_inside_the_fragment() {
     let inside = r#"<screen id="s" weft="0.2"><context><entry id="n" by="agent" for="name" kind="intent" name="m">Inside.</entry></context><fragment name="price-row"><text id="name">x</text></fragment><use id="sub" fragment="price-row"/></screen>"#;
     assert!(markup_codes(inside).contains(&"W309"));
 }
+
+#[test]
+fn insert_and_move_reach_the_root_of_an_inline_fragment() {
+    let markup = r#"<screen id="s" weft="0.2"><fragment name="row"><stack id="box"><text id="a">A</text><text id="b">B</text></stack></fragment><use id="u" fragment="row"/></screen>"#;
+    let doc = document(markup);
+    let catalog = catalog();
+    let options = ApplyOptions::new(&catalog);
+    let root_ids = |doc: &weft_core::Document| -> Vec<Option<String>> {
+        doc.fragments["row"]
+            .children
+            .iter()
+            .filter_map(|c| c.as_node())
+            .map(|n| n.id.clone())
+            .collect()
+    };
+
+    let inserted = apply_patches(
+        &doc,
+        &json!([{"op": "insert", "fragment": "row", "parent": "row", "markup": "<text id=\"c\">C</text>"}]),
+        &options,
+    );
+    let inserted = inserted.document.expect("insert applies");
+    assert_eq!(
+        root_ids(&inserted),
+        [Some("box".to_owned()), Some("c".to_owned())]
+    );
+
+    let moved = apply_patches(
+        &doc,
+        &json!([{"op": "move", "fragment": "row", "id": "b", "parent": "row", "index": 0}]),
+        &options,
+    );
+    let moved = moved.document.expect("move applies");
+    assert_eq!(
+        root_ids(&moved),
+        [Some("b".to_owned()), Some("box".to_owned())]
+    );
+    assert!(serialize(&moved).contains(r#"id="b""#));
+}
