@@ -41,7 +41,7 @@ jobs:
       - if: failure()
         uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
   jactionlint:
-    name: arbitre
+    name: jactionlint
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 10

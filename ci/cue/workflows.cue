@@ -50,7 +50,7 @@ workflows: pipeline: {
 
 		// The workflow lint the pre-push hook (hk.pkl) runs; mise.toml pins arbitre and shellcheck.
 		jactionlint: {
-			name:              "arbitre"
+			name:              "jactionlint"
 			if:                rules.#NotDraft
 			"runs-on":         "ubuntu-latest"
 			"timeout-minutes": 10
