@@ -11,9 +11,9 @@
     "@weft/core": "workspace:*"
   },
   "devDependencies": {
-    "@babel/core": "7.29.17",
+    "@babel/core": "7.29.20",
     "@types/babel__core": "7.20.5",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@weft/catalog": "workspace:*",
     "@weft/from-aria": "workspace:*",
@@ -22,8 +22,8 @@
     "fast-check": "4.10.2",
     "oxc-parser": "0.152.0",
     "oxc-transform": "0.152.0",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "solid-js": "1.9.17"
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "solid-js": "1.9.21"
   }
 }
