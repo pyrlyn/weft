@@ -1,3 +1,10 @@
+---
+title: "A ten-minute tour"
+tags:
+  - weft
+  - guide
+---
+
 # A ten-minute tour
 
 In this tour you take one real screen, the login form from the `corpus/` folder, and work with it from start to finish. You read it, check it, break it on purpose and fix it, look at it in a browser, change it with a patch, ask Weft what the change means, and turn the screen into React code and back.

@@ -1,3 +1,10 @@
+---
+title: "Design: context in the document"
+tags:
+  - weft
+  - spec
+---
+
 # Design: context in the document
 
 Status: **approved** by the creator, with the recommendation of each open question below. It is built in T39.1–T39.5 (`plan.md`); `SPEC.md` and `AGENT-SPEC.md` are the contract, and this document records the reasons.

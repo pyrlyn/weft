@@ -1,3 +1,10 @@
+---
+title: "Projects: weft.json"
+tags:
+  - weft
+  - guide
+---
+
 # Projects: `weft.json`
 
 A real app has more than one screen, and its screens share things: design tokens, components of its own, the actions the app handles and the shape of its data. A project file, `weft.json`, declares them once. Every tool finds it by walking up from the screen, the way TypeScript finds `tsconfig.json`, so a screen never names what it uses. The same file holds the tools' settings, so every screen of the project is checked, rendered and exported the same way.

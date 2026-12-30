@@ -1,4 +1,7 @@
-# Weft
+> [!WARNING]
+> **In development.** This project has no stable release yet.
+
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg"><img src="assets/logo.svg" width="32" height="32" align="absmiddle" alt=""></picture> Weft</h1>
 
 An open format for describing user interfaces that AI agents can read, write, validate and patch.
 
@@ -16,6 +19,8 @@ An open format for describing user interfaces that AI agents can read, write, va
 ```
 
 Status: prototype. The format is specified in [SPEC.md](SPEC.md); the reasoning is in [research.md](research.md). [AGENT-SPEC.md](AGENT-SPEC.md) is the guide for AI agents that read, write, patch and repair Weft. If you are a developer or designer who wants to use Weft, start with the [guide in `docs/`](docs/README.md).
+
+The map of all documentation is [docs/Home.md](docs/Home.md).
 
 ## Quality test
 

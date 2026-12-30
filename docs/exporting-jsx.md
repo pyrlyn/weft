@@ -1,3 +1,10 @@
+---
+title: "Exporting to React"
+tags:
+  - weft
+  - guide
+---
+
 # Exporting to React
 
 Exporting turns a Weft screen into a React component you can drop into an app. The component is plain JavaScript with JSX, in one file, with no dependency on Weft at run time. Use it when a screen has been designed and checked in Weft and you now want it in a codebase, or to see exactly what a screen means in code.

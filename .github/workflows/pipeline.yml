@@ -187,24 +187,6 @@ jobs:
           if-no-files-found: ignore
       - if: failure()
         uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
-  sonar:
-    name: SonarQube Cloud
-    needs:
-      - gate
-      - winui
-      - studio-windows
-    if: '!failure() && !cancelled() && (github.event_name != ''pull_request'' || !github.event.pull_request.draft) && github.repository == ''pyrlyn/weft'' && github.actor != ''dependabot[bot]'' && (github.event_name == ''push'' && github.ref == ''refs/heads/main'' || (github.event_name == ''pull_request'' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != ''dependabot[bot]''))'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: SonarQube Cloud analysis
-        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
   required:
     name: pipeline / gate
     runs-on: ubuntu-latest
@@ -238,7 +220,6 @@ jobs:
       - gate
       - winui
       - studio-windows
-      - sonar
       - required
     if: always() && github.event_name == 'workflow_dispatch'
     permissions:

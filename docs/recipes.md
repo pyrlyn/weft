@@ -1,3 +1,10 @@
+---
+title: "Recipes"
+tags:
+  - weft
+  - guide
+---
+
 # Recipes
 
 Short, copy-paste answers to "how do I…". They use the login screen from the

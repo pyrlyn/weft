@@ -1,3 +1,10 @@
+---
+title: "The Cursor plugin"
+tags:
+  - weft
+  - guide
+---
+
 # The Cursor plugin
 
 The `weft` plugin for Cursor does what the [Claude Code plugin](claude-code-plugin.md) does, with the same scripts and the same [MCP server](mcp.md): four skills you can type, one skill the agent loads on its own, and a rule that is attached whenever a `.weft` file is in context.
