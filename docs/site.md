@@ -9,8 +9,7 @@ accent: "#9B8CFF"
 order: 7
 ---
 
-<!-- Website copy for the pyrlyn project site, copied to pyrlyn/landing as
-content/projects/weft.md; front matter follows CONTENT_CONTRACT.md in that repository.
+<!-- Website copy for the Weft project site; keep this note in the project's docs vault.
 Sources (checked 2026-10-14): README.md, SPEC.md, docs/README.md and docs/cli.md; version from the workspace Cargo.toml (no release yet, hence status). The accent is a placeholder: the repository has no brand colour yet. -->
 
 ## Overview

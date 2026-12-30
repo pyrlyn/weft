@@ -1,4 +1,4 @@
-// GitHub Actions workflows of weft. .github/workflows/{pipeline,ci-command,sync-docs}.yml are generated
+// GitHub Actions workflows of weft. .github/workflows/{pipeline,ci-command}.yml are generated
 // from this package with `mise run ci:gen`; `mise run ci:check` fails when they differ from the
 // committed files. Edit these files, never the YAML. The rules every repository shares (when CI starts,
 // concurrency, the stop step, the manual result) and the action pins come from github.com/pyrlyn/ci.
