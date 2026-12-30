@@ -1,3 +1,10 @@
+---
+title: "Publishing a catalog"
+tags:
+  - weft
+  - guide
+---
+
 # Publishing a catalog
 
 A catalog that more than one project uses is a library: it names a `prefix`, and every component it adds starts with that prefix. This page shows how to make one, publish it as an npm package and use it from a project. [SPEC §5](../SPEC.md#5-catalog) defines the catalog file, [§10.2](../SPEC.md#102-the-project-file) the package entry and [§10.4](../SPEC.md#104-catalog-extension) how catalogs merge.

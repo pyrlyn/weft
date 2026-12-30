@@ -1,3 +1,10 @@
+---
+title: "Research"
+tags:
+  - weft
+  - research
+---
+
 # Research
 
 The question: what open format should describe user interfaces so that AI agents can read, write, validate and edit them — something between JSON and HTML. This file holds the prior art, the comparison, the chosen direction, and what the prototype has measured so far.

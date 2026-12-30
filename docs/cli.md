@@ -1,3 +1,10 @@
+---
+title: "The weft command"
+tags:
+  - weft
+  - guide
+---
+
 # The `weft` command
 
 `weft` checks, formats and explains Weft files from a terminal. It is the Rust core as a program: it has no other dependencies, starts instantly and works the same on a laptop and in CI.

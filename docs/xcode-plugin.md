@@ -1,3 +1,10 @@
+---
+title: "Weft in Xcode"
+tags:
+  - weft
+  - guide
+---
+
 # Weft in Xcode
 
 `plugins/xcode` brings the [SwiftUI generator and importer](cli.md) into Xcode and SwiftPM, in four parts. They all run the same `weft` program, packed as a SwiftPM artifact bundle for Apple Silicon (arm64 macOS only; Intel Macs are not supported).

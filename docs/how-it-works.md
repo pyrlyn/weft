@@ -1,3 +1,10 @@
+---
+title: "How it works"
+tags:
+  - weft
+  - architecture
+---
+
 # How it works
 
 Weft is a specification plus a set of small programs that all agree on it. This page shows what the programs are, how they depend on each other and what happens to a screen when you use one of them. You do not need it to use Weft, but it helps when something surprises you.

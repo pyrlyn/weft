@@ -1,3 +1,10 @@
+---
+title: "Development"
+tags:
+  - weft
+  - guide
+---
+
 # Development
 
 Building Weft, the fast iteration loop and the merge gate. Setting up the tools and the repository layout: [contributing.md](contributing.md).

@@ -1,3 +1,10 @@
+---
+title: "Patches"
+tags:
+  - weft
+  - guide
+---
+
 # Patches
 
 A patch is how a screen is changed without being rewritten. It is a short list of operations, each addressed by element `id`. Because ids stay the same through edits, "set the placeholder of `password`" means the same thing before and after any other change, and nothing else in the file is touched.

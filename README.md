@@ -17,6 +17,8 @@ An open format for describing user interfaces that AI agents can read, write, va
 
 Status: prototype. The format is specified in [SPEC.md](SPEC.md); the reasoning is in [research.md](research.md). [AGENT-SPEC.md](AGENT-SPEC.md) is the guide for AI agents that read, write, patch and repair Weft. If you are a developer or designer who wants to use Weft, start with the [guide in `docs/`](docs/README.md).
 
+The map of all documentation is [docs/Home.md](docs/Home.md).
+
 ## Quality test
 
 A benchmark checks how reliably models read and write Weft next to semantic HTML, React JSX and A2UI JSON: 12 reference screens in all four formats, 36 edit tasks and 24 questions, each run three times, with one repair cycle that feeds the validator's diagnostics back and an optional readback turn that states changed bindings in plain words. It reports validity, task success and output size per model and format.
