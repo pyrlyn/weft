@@ -350,3 +350,43 @@ fn a_reload_touches_one_frame_and_a_refused_one_touches_none() {
         assert_eq!(canvas.selection(), Some((1, "/screen#s/stack#top/text#a")));
     });
 }
+
+#[test]
+fn snapping_rounds_the_pan_to_the_nearest_48_pixels() {
+    for ((x, y), snapped) in [
+        ((0.0, 0.0), (0.0, 0.0)),
+        ((23.9, -23.9), (0.0, 0.0)),
+        // Halfway goes away from zero.
+        ((24.0, -24.0), (48.0, -48.0)),
+        ((-80.0, 1000.0), (-96.0, 1008.0)),
+        ((96.0, -48.0), (96.0, -48.0)),
+    ] {
+        let mut canvas = Canvas::new();
+        assert!(canvas.pan_by(x, y));
+        assert_eq!(canvas.pan(), (x, y), "a free pan does not snap");
+        canvas.snap_pan();
+        assert_eq!(canvas.pan(), snapped, "from ({x}, {y})");
+        canvas.snap_pan();
+        assert_eq!(canvas.pan(), snapped, "a second snap changes nothing");
+    }
+}
+
+#[test]
+fn a_snapped_pan_has_no_negative_zero() {
+    let mut canvas = Canvas::new();
+    assert!(canvas.pan_by(-1.0, 0.0));
+    canvas.snap_pan();
+    assert!(canvas.pan().0.is_sign_positive());
+}
+
+#[test]
+fn snapping_keeps_the_zoom_and_leaves_an_axis_that_is_not_finite() {
+    let mut canvas = Canvas::new();
+    assert!(canvas.zoom_at(2.0, 0.0, 0.0));
+    // Two finite steps can add up to infinity.
+    assert!(canvas.pan_by(f64::MAX, 30.0));
+    assert!(canvas.pan_by(f64::MAX, 0.0));
+    canvas.snap_pan();
+    assert_eq!(canvas.pan(), (f64::INFINITY, 48.0));
+    assert_eq!(canvas.zoom(), 2.0);
+}

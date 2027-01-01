@@ -64,7 +64,7 @@ Each note records the design of one part of the format or of one target. A note 
 | [Design: context in the document](context-design.md) | Context carried inside a document. |
 | [Design: extension catalogs](extension-catalogs-design.md) | Catalogs that add components under their own prefix. |
 | [Design: token style overrides](figma-style-overrides-design.md) | Visual edits made in a design tool and what Weft carries of them. |
-| [Fragments: design proposal](fragments-design.md) | Reusable fragments. |
+| [Fragments: design](fragments-design.md) | Reusable fragments. |
 | [Design: layout vocabulary](layout-design.md) | The layout components and props. |
 | [Design: versions and reusable fragments](versions-and-reuse-design.md) | Format versions and reuse. |
 | [Design: Weft to WinUI 3 and back](winui-design.md) | The WinUI 3 generator and its read-back. |
