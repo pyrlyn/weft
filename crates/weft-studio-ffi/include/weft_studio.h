@@ -74,6 +74,14 @@ bool ws_open(struct WsEditor *editor, const char *path);
 // `editor` is null or live; `path` is null or a NUL-terminated string.
 bool ws_save(struct WsEditor *editor, const char *path);
 
+// Reads the open document and its project again, after something else wrote the file. True, with a
+// `changed` event, when that worked; `ws_undo` then goes back to the document from before. False
+// when the document has unsaved changes or the file cannot be opened: the document stays as it was.
+//
+// # Safety
+// `editor` is null or live.
+bool ws_reload(struct WsEditor *editor);
+
 // Applies `patches_json`, a patch list as UTF-8 JSON (SPEC §7), to the open document. False when
 // the list is rejected: the document stays as it was, and `ws_last_error` has the reason and one
 // diagnostic per line. True, with a `changed` event, when the list is accepted.
@@ -172,6 +180,15 @@ bool ws_canvas_hover(struct WsCanvas *canvas, uint32_t frame, const char *path);
 // # Safety
 // `canvas` is null or live; `path` is null or a NUL-terminated string.
 bool ws_canvas_save(struct WsCanvas *canvas, uint32_t frame, const char *path);
+
+// Reads the file of frame `frame`, counted from 0, and its project again, after something else
+// wrote the file. Sends `changed`. The selected and the hovered element stay when the file still
+// has their id. False when the frame has unsaved changes or the file cannot be opened: the frame
+// stays as it was.
+//
+// # Safety
+// `canvas` is null or live.
+bool ws_canvas_reload(struct WsCanvas *canvas, uint32_t frame);
 
 // Frees a string from `ws_state_json` or `ws_canvas_state_json`; null is ignored.
 //

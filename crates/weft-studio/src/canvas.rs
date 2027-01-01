@@ -176,6 +176,24 @@ impl Canvas {
         Ok(())
     }
 
+    /// Reads one frame's file again the way [`Editor::reload`] does. The frame stays where it is.
+    /// A selected or hovered element of the frame is found again by its id, also when it moved.
+    /// An element without an id is kept when its path still exists. Otherwise nothing is selected.
+    pub fn reload(&mut self, index: usize) -> Result<(), CanvasError> {
+        let frame = self
+            .frames
+            .get_mut(index)
+            .ok_or(CanvasError::Frame(index))?;
+        frame.editor.reload()?;
+        let paths = element_order(frame.editor.document());
+        for element in [&mut self.selection, &mut self.hover] {
+            if let Some((_, path)) = element.take_if(|(frame, _)| *frame == index) {
+                *element = same_element(&paths, &path).map(|path| (index, path));
+            }
+        }
+        Ok(())
+    }
+
     pub fn state(&self) -> CanvasState {
         let element = |at: &Option<(usize, String)>| {
             at.clone().map(|(frame, path)| ElementRef { frame, path })
@@ -544,6 +562,25 @@ fn walk(node: &Node, path: &str, out: &mut Vec<String>) {
             }
         }
     }
+}
+
+/// The path among `paths` of the element that had `path` before its document changed.
+fn same_element(paths: &[String], path: &str) -> Option<String> {
+    let id = path_id(path);
+    paths
+        .iter()
+        .find(|candidate| *candidate == path)
+        .or_else(|| {
+            paths
+                .iter()
+                .find(|candidate| id.is_some() && path_id(candidate) == id)
+        })
+        .cloned()
+}
+
+/// The id of the element a path names, when it has one. An id holds no `/` and no `#`.
+fn path_id(path: &str) -> Option<&str> {
+    path.rsplit('/').next()?.split_once('#').map(|(_, id)| id)
 }
 
 /// The parent element path. A `slot[name]` segment is a list, not an element, so it is skipped.

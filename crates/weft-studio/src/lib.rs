@@ -53,6 +53,9 @@ pub enum EditorError {
         path: PathBuf,
         diagnostics: Vec<Diagnostic>,
     },
+    /// A reload would drop edits that are not in the file.
+    #[error("{} has unsaved changes", .0.display())]
+    Unsaved(PathBuf),
     #[error(transparent)]
     Write(#[from] WriteError),
     /// The generator refused the screen: it does not validate strictly, or Slint cannot say it.
@@ -170,6 +173,16 @@ impl Editor {
         write_atomic(&target, &serialize(&self.document))?;
         self.path = target;
         self.dirty = false;
+        Ok(())
+    }
+
+    /// Reads the file and its project again, after something else wrote one of them. A document
+    /// with unsaved changes is not replaced, and a file that cannot be opened changes nothing.
+    pub fn reload(&mut self) -> Result<(), EditorError> {
+        if self.dirty {
+            return Err(EditorError::Unsaved(self.path.clone()));
+        }
+        *self = Editor::open(&self.path)?;
         Ok(())
     }
 

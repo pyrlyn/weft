@@ -82,6 +82,16 @@ Result: `crates/weft-slint/tests/canvas.rs`, `crates/weft-slint/tests/slint.rs`.
 Model: Claude Code / claude-opus-5-6 · Status: done · Priority: P2 · Complexity: 3
 Check: `cargo test -p weft-slint --features import,runtime`.
 
+### T69.5a. Reload a file that changed outside
+
+Part of T69 milestone 5. `Editor::reload` reads the open file and its project again. `Session::reload` makes it one step of the undo history, and `Canvas::reload` keeps the selected and the hovered element of the frame: by its id, also when it moved, or by its path when it has no id. When neither is left, nothing is selected. On the C ABI these are `ws_reload` and `ws_canvas_reload`.
+
+A document with unsaved changes is not replaced: the call fails and says so, and the shell decides what to ask. A file that cannot be opened leaves the document as it was. Nothing here watches the files.
+
+Result: `crates/weft-studio/tests/canvas.rs`, `crates/weft-studio/tests/history.rs`, `crates/weft-studio-ffi/tests/canvas_abi.rs`, `crates/weft-studio-ffi/tests/e2e.rs`.
+Model: Claude Code / claude-opus-5-6 · Status: done · Priority: P2 · Complexity: 2
+Check: `cargo test -p weft-studio-ffi -p weft-studio`.
+
 ### T69.3c. Apply a patch and the dirty flag
 
 Part of T69 milestone 3, beside T69.3b (layers and inspect). `Editor` applies a SPEC §7 patch list and records whether the canonical markup changed. Undo is not included: there is no inverse-patch helper and no undo stack.

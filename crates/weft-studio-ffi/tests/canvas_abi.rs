@@ -11,8 +11,9 @@ use std::ptr;
 
 use serde_json::{Value as Json, json};
 use weft_studio_ffi::abi::{
-    ws_canvas_free, ws_canvas_hover, ws_canvas_move, ws_canvas_open_dir, ws_canvas_save,
-    ws_canvas_select, ws_canvas_set_view, ws_canvas_state_json, ws_last_error, ws_string_free,
+    ws_canvas_free, ws_canvas_hover, ws_canvas_move, ws_canvas_open_dir, ws_canvas_reload,
+    ws_canvas_save, ws_canvas_select, ws_canvas_set_view, ws_canvas_state_json, ws_last_error,
+    ws_string_free,
 };
 use weft_studio_ffi::{
     WS_CANVAS_CHILD, WS_CANVAS_NEXT, WS_CANVAS_NEXT_FRAME, WS_CANVAS_PARENT, WS_CANVAS_PREVIOUS,
@@ -273,6 +274,33 @@ fn a_frame_saves_to_its_own_file_or_to_another() {
 }
 
 #[test]
+fn a_frame_reloads_and_keeps_its_selection() {
+    let scratch = Scratch::pair("reload");
+    let (shell, canvas) = open(&scratch.0);
+    let login = std::fs::read_to_string(scratch.0.join("login.weft")).unwrap();
+    // SAFETY: a live canvas and NUL-terminated strings.
+    unsafe {
+        let submit = c"/screen#login/form#form/button#submit";
+        assert!(ws_canvas_select(canvas, 1, submit.as_ptr()));
+        scratch.write("login.weft", login.replace("\"form\"", "\"f\"").as_bytes());
+        assert!(ws_canvas_reload(canvas, 1), "{}", last_error());
+        assert_eq!(
+            selected(canvas),
+            json!({ "frame": 1, "path": "/screen#login/form#f/button#submit" })
+        );
+
+        scratch.write("login.weft", b"<screen");
+        assert!(!ws_canvas_reload(canvas, 1));
+        assert!(last_error().contains("syntax errors"), "{}", last_error());
+        assert!(!ws_canvas_reload(canvas, 2));
+        assert!(last_error().contains("no frame 2"), "{}", last_error());
+    }
+    assert_eq!(shell.seen.len(), 2, "the selection and the reload");
+    // SAFETY: freed once.
+    unsafe { ws_canvas_free(canvas) };
+}
+
+#[test]
 fn bad_input_fails_with_a_message() {
     let empty = Scratch::new("empty");
     empty.write("notes.txt", b"not a screen");
@@ -298,6 +326,7 @@ fn bad_input_fails_with_a_message() {
         assert!(!ws_canvas_select(none, 0, ptr::null()));
         assert!(!ws_canvas_hover(none, 0, ptr::null()));
         assert!(!ws_canvas_save(none, 0, ptr::null()));
+        assert!(!ws_canvas_reload(none, 0));
         ws_canvas_free(none);
     }
 }

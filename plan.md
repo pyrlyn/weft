@@ -114,7 +114,7 @@ The native shell and the shared surface talk only through the slint-bindings C A
 2. Canvas: several screens as frames, pan and zoom, rulers, selection and hover from the Weft element tree, keyboard navigation.
 3. Editing: move, reorder, insert and delete elements, resize within the layout rules, the layers tree and the property inspector writing Weft patches; undo and redo; validation diagnostics shown on the canvas and in the inspector.
 4. Components and tokens: the catalog panel, catalog-extension kinds as components, design tokens from the project (spacing, colours, typography) in the inspector, the light and dark appearances.
-5. Round trip with the outside: the saved files stay canonical (`weft fmt` leaves them unchanged), the existing exporters (SwiftUI, web, Slint, A2UI) run from the native menus, and files edited by agents or by hand reload without losing the selection where ids still exist.
+5. Round trip with the outside: the saved files stay canonical (`weft fmt` leaves them unchanged), the existing exporters (SwiftUI, web, Slint, A2UI) run from the native menus, and files edited by agents or by hand reload without losing the selection where ids still exist. The reload is done in `weft-studio` and on the C ABI (T69.5a, done.md). Watching the files is the shell's part and still open.
 6. Packaging: signed builds for macOS (arm64 only) and Windows x86_64, with the toolchain rows in `toolchain.md`.
 
 T69.3b is done (`done.md`): `Editor::layers` lists every element in document order by its diagnostic path, and `Editor::inspect` reads that element's props, events and children. The canvas stays open. Applying a patch and the dirty flag are done (T69.3c, done.md).

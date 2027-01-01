@@ -134,6 +134,18 @@ pub unsafe extern "C" fn ws_save(editor: *mut WsEditor, path: *const c_char) -> 
     })
 }
 
+/// Reads the open document and its project again, after something else wrote the file. True, with a
+/// `changed` event, when that worked; `ws_undo` then goes back to the document from before. False
+/// when the document has unsaved changes or the file cannot be opened: the document stays as it was.
+///
+/// # Safety
+/// `editor` is null or live.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn ws_reload(editor: *mut WsEditor) -> bool {
+    // SAFETY: forwarded caller contract.
+    unsafe { step(editor, |e| e.reload().map(|()| true)) }
+}
+
 /// Applies `patches_json`, a patch list as UTF-8 JSON (SPEC §7), to the open document. False when
 /// the list is rejected: the document stays as it was, and `ws_last_error` has the reason and one
 /// diagnostic per line. True, with a `changed` event, when the list is accepted.
@@ -178,7 +190,7 @@ pub unsafe extern "C" fn ws_redo(editor: *mut WsEditor) -> bool {
     unsafe { step(editor, WsEditor::redo) }
 }
 
-/// One step through the history, and `changed` when it moved.
+/// One call that may replace the document, and `changed` when it did.
 ///
 /// # Safety
 /// `editor` is null or live.
@@ -376,6 +388,19 @@ pub unsafe extern "C" fn ws_canvas_save(
             c.save(frame, path.map(Path::new)).map(|()| true)
         })
     }
+}
+
+/// Reads the file of frame `frame`, counted from 0, and its project again, after something else
+/// wrote the file. Sends `changed`. The selected and the hovered element stay when the file still
+/// has their id. False when the frame has unsaved changes or the file cannot be opened: the frame
+/// stays as it was.
+///
+/// # Safety
+/// `canvas` is null or live.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn ws_canvas_reload(canvas: *mut WsCanvas, frame: u32) -> bool {
+    // SAFETY: forwarded caller contract.
+    unsafe { change(canvas, |c| c.reload(frame).map(|()| true)) }
 }
 
 /// One call that may change a canvas, and `changed` when it did. The event goes out after the last
