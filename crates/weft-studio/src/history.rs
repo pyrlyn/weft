@@ -14,8 +14,8 @@ pub struct Session {
     editor: Editor,
     undo: Vec<Document>,
     redo: Vec<Document>,
-    /// Canonical markup of the last [`open`](Self::open) or successful [`save`](Self::save). Undo
-    /// and redo set `dirty` from it.
+    /// Canonical markup of the last [`open`](Self::open) or successful [`save`](Self::save) or
+    /// [`reload`](Self::reload). Undo and redo set `dirty` from it.
     saved: String,
 }
 
@@ -53,6 +53,20 @@ impl Session {
     pub fn save(&mut self, path: Option<&Path>) -> Result<(), EditorError> {
         self.editor.save(path)?;
         self.saved = serialize(self.editor.document());
+        Ok(())
+    }
+
+    /// Reads the file again the way [`Editor::reload`] does. Like an edit, a reload that changes
+    /// the canonical markup can be undone and clears the redo stack.
+    pub fn reload(&mut self) -> Result<(), EditorError> {
+        let previous = self.editor.document_clone();
+        self.editor.reload()?;
+        let markup = serialize(self.editor.document());
+        if markup != self.saved {
+            self.undo.push(previous);
+            self.redo.clear();
+            self.saved = markup;
+        }
         Ok(())
     }
 

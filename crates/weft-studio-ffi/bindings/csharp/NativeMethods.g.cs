@@ -92,6 +92,18 @@ namespace WeftStudio.Native
         internal static extern bool ws_save(WsEditor* editor, byte* path);
 
         /// <summary>
+        ///  Reads the open document and its project again, after something else wrote the file. True, with a
+        ///  `changed` event, when that worked; `ws_undo` then goes back to the document from before. False
+        ///  when the document has unsaved changes or the file cannot be opened: the document stays as it was.
+        ///
+        ///  # Safety
+        ///  `editor` is null or live.
+        /// </summary>
+        [DllImport(__DllName, EntryPoint = "ws_reload", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: MarshalAs(UnmanagedType.U1)]
+        internal static extern bool ws_reload(WsEditor* editor);
+
+        /// <summary>
         ///  Applies `patches_json`, a patch list as UTF-8 JSON (SPEC §7), to the open document. False when
         ///  the list is rejected: the document stays as it was, and `ws_last_error` has the reason and one
         ///  diagnostic per line. True, with a `changed` event, when the list is accepted.
@@ -236,6 +248,19 @@ namespace WeftStudio.Native
         [DllImport(__DllName, EntryPoint = "ws_canvas_save", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: MarshalAs(UnmanagedType.U1)]
         internal static extern bool ws_canvas_save(WsCanvas* canvas, uint frame, byte* path);
+
+        /// <summary>
+        ///  Reads the file of frame `frame`, counted from 0, and its project again, after something else
+        ///  wrote the file. Sends `changed`. The selected and the hovered element stay when the file still
+        ///  has their id. False when the frame has unsaved changes or the file cannot be opened: the frame
+        ///  stays as it was.
+        ///
+        ///  # Safety
+        ///  `canvas` is null or live.
+        /// </summary>
+        [DllImport(__DllName, EntryPoint = "ws_canvas_reload", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: MarshalAs(UnmanagedType.U1)]
+        internal static extern bool ws_canvas_reload(WsCanvas* canvas, uint frame);
 
         /// <summary>
         ///  Frees a string from `ws_state_json` or `ws_canvas_state_json`; null is ignored.

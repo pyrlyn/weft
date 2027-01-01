@@ -170,6 +170,10 @@ impl WsEditor {
         session.apply(&patches).map_err(|d| rejection(&d))
     }
 
+    fn reload(&mut self) -> Result<(), String> {
+        self.session()?.reload().map_err(describe)
+    }
+
     fn undo(&mut self) -> Result<bool, String> {
         Ok(self.session()?.undo())
     }
@@ -299,6 +303,10 @@ impl WsCanvas {
         self.canvas
             .save(frame as usize, path)
             .map_err(describe_canvas)
+    }
+
+    fn reload(&mut self, frame: u32) -> Result<(), String> {
+        self.canvas.reload(frame as usize).map_err(describe_canvas)
     }
 }
 

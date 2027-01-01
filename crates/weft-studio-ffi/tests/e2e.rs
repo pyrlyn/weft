@@ -22,7 +22,7 @@ use slint_bindings_ffi::{
 use weft_studio_ffi::WsEditor;
 use weft_studio_ffi::abi::{
     ws_api_version, ws_apply_patches, ws_editor_free, ws_editor_new, ws_last_error, ws_open,
-    ws_redo, ws_save, ws_state_json, ws_string_free, ws_surface_new, ws_undo,
+    ws_redo, ws_reload, ws_save, ws_state_json, ws_string_free, ws_surface_new, ws_undo,
 };
 
 const CORPUS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../corpus");
@@ -261,6 +261,31 @@ fn a_document_is_edited_undone_redone_and_saved_through_the_abi() {
 }
 
 #[test]
+fn a_document_reloads_unless_it_has_unsaved_changes() {
+    let scratch = Scratch::new("reload");
+    let screen = |text: &str| {
+        let markup = format!(r#"<screen id="s" weft="0.3" label="{text}"/>"#);
+        scratch.write("screen.weft", markup.as_bytes())
+    };
+    let file = screen("One");
+    let mut events = Vec::new();
+    let editor = editor(&mut events);
+    // SAFETY: a live editor and NUL-terminated strings.
+    unsafe {
+        assert!(ws_open(editor, c(&file).as_ptr()), "{}", last_error());
+        screen("Two");
+        assert!(ws_reload(editor), "{}", last_error());
+        assert!(ws_undo(editor), "{}", last_error());
+        // The document is the one from before the reload, and the file holds the other.
+        assert_eq!(state(editor)["dirty"], true);
+        assert!(!ws_reload(editor));
+        assert!(last_error().contains("unsaved changes"), "{}", last_error());
+        ws_editor_free(editor);
+    }
+    assert_eq!(events.len(), 3, "the open, the reload and undo: {events:?}");
+}
+
+#[test]
 fn an_edit_that_cannot_be_made_fails_and_sends_no_event() {
     let scratch = Scratch::new("edit-errors");
     let screen = scratch.login();
@@ -275,6 +300,8 @@ fn an_edit_that_cannot_be_made_fails_and_sends_no_event() {
             assert!(last_error().contains("null editor"), "{}", last_error());
         }
         assert!(!ws_apply_patches(editor, c"[]".as_ptr()));
+        assert!(last_error().contains("no document"), "{}", last_error());
+        assert!(!ws_reload(editor));
         assert!(last_error().contains("no document"), "{}", last_error());
 
         assert!(ws_open(editor, c(&screen).as_ptr()), "{}", last_error());

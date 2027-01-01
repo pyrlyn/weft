@@ -263,6 +263,94 @@ fn frame_focus_starts_at_an_end_and_stops_at_the_other() {
     assert_eq!(canvas.selection(), Some((0, "/screen#login/form#form")));
 }
 
+/// Two frames over the same file, so a reload of one must leave the other alone.
+const BEFORE: &str = r#"<screen id="s" weft="0.1" label="S">
+  <stack id="top"><text id="a">A</text><text>loose</text></stack>
+  <stack id="end"></stack>
+</screen>"#;
+
+fn reloading(name: &str, test: impl FnOnce(&std::path::Path, &mut Canvas)) {
+    let dir = std::env::temp_dir().join(format!("weft-studio-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("s.weft");
+    std::fs::write(&file, BEFORE).unwrap();
+    let mut canvas = Canvas::new();
+    canvas.open_frame(&file).unwrap();
+    canvas.open_frame(&file).unwrap();
+    test(&file, &mut canvas);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_reload_finds_the_selected_element_by_its_id() {
+    reloading("reload-id", |file, canvas| {
+        assert!(canvas.move_frame(0, 7.0, 9.0));
+        assert!(canvas.select(0, "/screen#s/stack#top/text#a"));
+        assert!(canvas.hover_at(0, Some("/screen#s/stack#end")));
+        // The text moves into the other stack, and that stack becomes a section.
+        std::fs::write(
+            file,
+            r#"<screen id="s" weft="0.1" label="S">
+  <stack id="top"><text>loose</text></stack>
+  <section id="end" label="End"><text id="a">A</text></section>
+</screen>"#,
+        )
+        .unwrap();
+        canvas.reload(0).unwrap();
+        assert_eq!(
+            canvas.selection(),
+            Some((0, "/screen#s/section#end/text#a"))
+        );
+        assert_eq!(canvas.hover(), Some((0, "/screen#s/section#end")));
+        let (_, geom) = canvas.frame(0).unwrap();
+        assert_eq!((geom.x, geom.y), (7.0, 9.0));
+    });
+}
+
+#[test]
+fn a_reload_clears_a_selection_whose_element_is_gone() {
+    reloading("reload-gone", |file, canvas| {
+        assert!(canvas.select(0, "/screen#s/stack#top/text#a"));
+        assert!(canvas.hover_at(0, Some("/screen#s/stack#top/text[1]")));
+        std::fs::write(file, BEFORE.replace(r#"<text id="a">A</text>"#, "<text/>")).unwrap();
+        canvas.reload(0).unwrap();
+        assert_eq!(canvas.selection(), None);
+        // No id to look for, but the path still names a text.
+        assert_eq!(canvas.hover(), Some((0, "/screen#s/stack#top/text[1]")));
+
+        // Another element without an id is not the one that is gone.
+        std::fs::write(
+            file,
+            r#"<screen id="s" weft="0.1" label="S"><text>other</text></screen>"#,
+        )
+        .unwrap();
+        canvas.reload(0).unwrap();
+        assert_eq!(canvas.hover(), None);
+    });
+}
+
+#[test]
+fn a_reload_touches_one_frame_and_a_refused_one_touches_none() {
+    reloading("reload-other", |file, canvas| {
+        assert!(canvas.select(1, "/screen#s/stack#top/text#a"));
+        std::fs::write(file, r#"<screen id="s" weft="0.1" label="S"/>"#).unwrap();
+        canvas.reload(0).unwrap();
+        assert_eq!(canvas.elements(0).unwrap(), ["/screen#s"]);
+        assert_eq!(canvas.selection(), Some((1, "/screen#s/stack#top/text#a")));
+
+        let before = canvas.elements(1);
+        std::fs::write(file, "<screen").unwrap();
+        assert!(matches!(
+            canvas.reload(1),
+            Err(CanvasError::Editor(EditorError::Syntax { .. }))
+        ));
+        assert!(matches!(canvas.reload(2), Err(CanvasError::Frame(2))));
+        assert_eq!(canvas.elements(1), before);
+        assert_eq!(canvas.selection(), Some((1, "/screen#s/stack#top/text#a")));
+    });
+}
+
 #[test]
 fn snapping_rounds_the_pan_to_the_nearest_48_pixels() {
     for ((x, y), snapped) in [
