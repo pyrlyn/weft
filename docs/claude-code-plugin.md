@@ -21,7 +21,18 @@ The plugin's MCP server gives Claude `weft_primer`, `weft_catalog`, `weft_schema
 
 ## Install
 
-The packages run from this repository's sources, so install the plugin from a clone. First make the clone ready, as in the [tour](tour.md): `mise install`, `pnpm install`, `moon run root:wasm`. `node` 26.7 or later must be on the `PATH` that Claude Code starts programs with.
+Inside Claude Code, add this repository as a marketplace and install the plugin. `node` 26.7 or later must be on the `PATH` that Claude Code starts programs with.
+
+```text
+/plugin marketplace add pyrlyn/weft
+/plugin install weft@weft
+```
+
+The plugin folder carries everything it runs: its scripts, the MCP server and the WebAssembly core are bundled into `dist/`.
+
+### From a clone
+
+To work on the plugin, install it from a clone. First make the clone ready, as in the [tour](tour.md): `mise install`, `pnpm install`, `moon run root:wasm`.
 
 Then, inside Claude Code:
 
@@ -48,8 +59,6 @@ Validating marketplace manifest: /path/to/weft/.claude-plugin/marketplace.json
 
 ✔ Validation passed
 ```
-
-Installing from a GitHub address is not possible yet: Claude Code copies only the plugin folder into its cache, and the Weft packages are not inside it.
 
 ## What the commands run
 
@@ -103,10 +112,6 @@ You mostly do not type the commands. You say what you want ("add a Remember me c
 
 ## Limits
 
-- Installing from a local clone only; the plugin is not on a marketplace you can add by name.
+- The plugin is only in this repository's own marketplace, not in a public list of plugins.
 - `/weft:render` previews in the Desktop browser pane. In a terminal-only session you open the file yourself.
 - The importer takes an HTML file, not a running page. For a live page, save its HTML first.
-
-## Coming
-
-Installing the plugin straight from GitHub is in progress.

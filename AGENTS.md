@@ -34,7 +34,8 @@ notes live in `docs/` and start from `docs/Home.md`.
   type: `moc`, `overview`, `architecture`, `module`, `guide`, `reference`, `spec`, `research` or
   `adr`).
 - Link notes with relative Markdown links (`[text](Other.md#heading)`), not wiki-links: `docs/`
-  is published to the website by sync-docs, which renders Markdown links only.
+  is published to the website by the Website workflow (`.github/workflows/website.yml`), which
+  renders Markdown links only.
   `.obsidian/app.json` sets `useMarkdownLinks` so Obsidian writes them this way.
 - Every new note is linked from `docs/Home.md` or from a note it links to. No orphan notes and no
   broken wiki-links.
