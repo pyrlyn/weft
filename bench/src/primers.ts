@@ -5,12 +5,12 @@ import type { Format } from "./neutral.ts";
 
 const WEFT = `Weft is a strict XML-subset format for describing a UI screen.
 Syntax: one root <screen id="..." weft="0.1" label="...">. Every element has a unique id. Attribute values are always double-quoted. Booleans are written true or false. Elements without content are self-closing.
-Values: a literal ("Email"), a binding value="{$.user.email}" (inputs write back to the data model), a negated binding disabled="{!$.email}", a token gap="{token.space.md}". Never mix text and a binding in one value. Inside <each in="{$.items}" as="item"> children use {$item.field}.
+Values: a literal ("Email"), a binding value="{$.user.email}" (inputs write back to the data model), a negated binding disabled="{!$.email}", a token gap="{token.space.md}". A reference has no spaces and fills the whole value, { to }. A data path starts with "$."; only children of <each in="{$.items}" as="item"> also use {$item.field}. Never mix text and a binding in one value.
 Text: an element that shows text takes it as content or as text="{$.path}", never both.
-Events: on-press, on-submit, on-change, on-close hold an action name such as auth.submit (no arguments). A button with submit="true" submits its form and needs no on-press.
+Events: on-press, on-submit, on-change, on-close hold an action name such as auth.submit (no arguments); never write them without on-. A button with submit="true" submits its form and needs no on-press.
 Structure: children nest directly. Slots: <slot name="footer"> in form, "actions" in dialog, "header" in section, "empty" in list and table (shown when there are no items). <each> repeats its element children for every item of an array.
 Universal attributes: id, label (accessible name), hidden, state.
-Components (props; * = required):
+Components (props, then events after ";"; * = required):
 stack(direction column|row, gap, align, wrap); grid(columns* integer >= 1, gap); section(label*); heading(level* 1-6); text(tone); image(src*, label*); link(href; press); button(variant primary|secondary|danger, disabled, submit; press); form(submit); field(label*, type text|email|password|number|search|multiline, value, placeholder, required, disabled; change); checkbox(label*, checked, disabled; change); switch(label*, checked, disabled; change); radio-group(label*, value; change) containing radio(value*); select(label*, value; change) containing option(value*); list(ordered) containing item; table(label*) containing column(sort none|ascending|descending; press) and row containing cell; tabs containing tab(label*) which holds its panel content; dialog(label*, open, modal; close); alert(tone info|success|warning|danger); menu(label*) containing menu-item(disabled; press).
 Only these components and props exist.`;
 
