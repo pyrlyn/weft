@@ -95,7 +95,7 @@ Format primers used by the edit and read runs, in gpt-tokenizer 4.0.0 (o200k_bas
 
 | Format | Primer tokens |
 | --- | ---: |
-| weft | 499 |
+| weft | 533 |
 | html | 158 |
 | jsx | 111 |
 | a2ui | 480 |

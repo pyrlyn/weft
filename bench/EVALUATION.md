@@ -80,7 +80,7 @@ On the final runs, Weft meets the repair bar (100% valid after one repair, bar 9
 It is not a pass either: by the numeric bar, T8 does not close on this run. What would move the numbers, for the creator to choose:
 
 - An edit run with `--readback` (T28), which targets the one class of valid-but-wrong edits; it changes success, not first-try validity.
-- The first-try misses are malformed references (W116, W305) and an event name (W402). Whether the primer should say more about them is a method change, recorded in `test.md` before any rerun.
+- The first-try misses are malformed references (W116, W305) and an event name (W402). Whether the primer should say more about them is a method change, recorded in `test.md` before any rerun. The change proposed for #220 is described there ("Changes to the method"); the numbers on this page were measured before it.
 - A plain rerun is unlikely to cross the bar: each of the three samples sits at exactly 94.4% (two invalid replies out of 36).
 
 The Claude runs of the original plan are not part of the decision any more (scope change); the 2026-10-03 one-sample run on three Claude models (100% / 100%) stays below as an earlier measurement.
