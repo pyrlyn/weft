@@ -48,7 +48,7 @@ pub use model::{
     Catalog, Child, ComponentDef, Content, Document, Entry, Fragment, Map, Node, PropDef,
     PropDefault, PropType, SlotDef, Value, WEFT_VERSION,
 };
-pub use parse::{ParseOptions, ParseResult, parse, parse_partial};
+pub use parse::{ParseOptions, ParseResult, attribute_type, parse, parse_partial};
 pub use patch::{ApplyOptions, PatchResult, apply_patches};
 pub use rules::{ARIA_ROLES, MAX_DEPTH, MODEL_ASSETS, TILT_PROPS, asset_problem};
 /// The grammars of SPEC §2–§4, for importers, generators and project settings that build or check
