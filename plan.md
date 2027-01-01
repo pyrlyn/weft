@@ -109,7 +109,7 @@ The native shell and the shared surface talk only through the slint-bindings C A
 **Milestones** (each becomes a T69.x task with its own plan when claimed, within the task size rule):
 
 1. Skeleton: a native window on each platform hosting one Slint surface through slint-bindings, showing one corpus screen rendered by `weft-slint`; open and save through the native file dialogs.
-2. Canvas: several screens as frames, pan and zoom, rulers, selection and hover from the Weft element tree, keyboard navigation. T69.2b, the canvas model in `weft-studio` (frames, pan, zoom, frame hit-testing, selection and keyboard navigation over the element tree), is done (`done.md`). Rulers are done (T69.2c, done.md). The model is on the C ABI (T69.2d, done.md). The Slint surface that draws the frames is still open, and with it `ws_canvas_surface_new`.
+2. Canvas: several screens as frames, pan and zoom, rulers, selection and hover from the Weft element tree, keyboard navigation. T69.2b, the canvas model in `weft-studio` (frames, pan, zoom, frame hit-testing, selection and keyboard navigation over the element tree), is done (`done.md`). Rulers are done (T69.2c, done.md). The model is on the C ABI (T69.2d, done.md). The Slint window that draws the frames is done as generated source (T69.2e, done.md). `ws_canvas_surface_new`, which hands that window to a shell, is still open.
 1. Skeleton: done (T69.1, `done.md`). A native window on each platform hosts one Slint surface through slint-bindings, shows one corpus screen rendered by `weft-slint`, and opens and saves through the native file dialogs.
 2. Canvas: several screens as frames, pan and zoom, rulers, selection and hover from the Weft element tree, keyboard navigation.
 3. Editing: move, reorder, insert and delete elements, resize within the layout rules, the layers tree and the property inspector writing Weft patches; undo and redo; validation diagnostics shown on the canvas and in the inspector.
@@ -123,7 +123,7 @@ Binding a prop is done (T69.3g, done.md).
 Moving an element is done (T69.3f, done.md).
 Inserting an element is done (T69.3d, done.md).
 Undo and redo of an applied patch are done (T69.3h, done.md), and the C ABI has them with the patch list (T69.3i, done.md).
-T69.2a, the first slice of milestone 2, is done (`done.md`): `generate_embedded` prints a screen as a Slint component that does not inherit `Window`, so a later slice can place several screens on one surface. Pan, zoom, selection and keyboard navigation on the Slint surface are still open. Rulers in the canvas model are done (T69.2c).
+T69.2a, the first slice of milestone 2, is done (`done.md`): `generate_embedded` prints a screen as a Slint component that does not inherit `Window`, so a later slice can place several screens on one surface. `assemble_canvas` does that, with pan, zoom, the rulers and the selected frame as properties of the window (T69.2e). Keyboard navigation on the surface is still open: a shell has to pass its keys to the model. Rulers in the canvas model are done (T69.2c).
 
 **Acceptance criteria.**
 

@@ -70,6 +70,18 @@ Result: `crates/weft-studio-ffi/tests/canvas_abi.rs`, `crates/weft-studio/tests/
 Model: Claude Code / claude-opus-5-6 · Status: done · Priority: P2 · Complexity: 3
 Check: `cargo test -p weft-studio-ffi -p weft-studio`.
 
+### T69.2e. The canvas window in Slint
+
+Part of T69 milestone 2. `weft_slint::assemble_canvas` prints one window that shows several embedded screens as frames, with pan, zoom, the selected frame, rulers and a 48px grid. The window is a view of `weft_studio::Canvas`: the host copies the view and the ruler ticks into its properties, and an event arrives as `perform(screen, action, id)`. `runtime::apply_canvas_data` fills one screen with sample data.
+
+`generate_embedded` now starts with `// weft:source slint embed`, and `import_slint` reads that form back. Before, only the window form could be read back.
+
+Zoom scales a screen with `transform-scale`, which Slint 1.18.1's software renderer ignores. So the tests check the box of a frame at other zooms, and its content only at zoom 1.
+
+Result: `crates/weft-slint/tests/canvas.rs`, `crates/weft-slint/tests/slint.rs`.
+Model: Claude Code / claude-opus-5-6 · Status: done · Priority: P2 · Complexity: 3
+Check: `cargo test -p weft-slint --features import,runtime`.
+
 ### T69.3c. Apply a patch and the dirty flag
 
 Part of T69 milestone 3, beside T69.3b (layers and inspect). `Editor` applies a SPEC §7 patch list and records whether the canonical markup changed. Undo is not included: there is no inverse-patch helper and no undo stack.

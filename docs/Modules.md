@@ -83,7 +83,7 @@ Weft and the web, both ways: generators that write HTML and CSS, React, SolidJS 
 
 ### weft-slint
 
-`generate` prints one `.slint` component per screen for Slint 1.x, and `import_slint` reads such a file back into the document it came from. Two crate features add more: `import` reads a file that `import_slint` rejects from the Slint syntax tree (`read_slint`), and `runtime` compiles the generated source with the Slint interpreter and fills it with sample data. Without features the crate pulls in no Slint crate.
+`generate` prints one `.slint` component per screen for Slint 1.x, and `import_slint` reads such a file back into the document it came from. `generate_embedded` prints a screen as a component without a window, and `assemble_canvas` places several of them in one window with pan, zoom, rulers and a grid. Two crate features add more: `import` reads a file that `import_slint` rejects from the Slint syntax tree (`read_slint`), and `runtime` compiles the generated source with the Slint interpreter and fills it with sample data. Without features the crate pulls in no Slint crate.
 
 - Entry point: [`crates/weft-slint/src/lib.rs`](../crates/weft-slint/src/lib.rs); the mapping is in [`crates/weft-slint/README.md`](../crates/weft-slint/README.md).
 - Depends on `weft-core` and `weft-catalog`, and on `weft-import` with the `import` feature.

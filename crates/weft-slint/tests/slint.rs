@@ -344,10 +344,24 @@ fn an_embedded_screen_compiles_inside_a_host_window() {
         match generate_embedded(&doc, &options) {
             Ok(part) => {
                 assert!(
-                    part.source
-                        .starts_with(&format!("component {} inherits Rectangle {{", part.name)),
+                    part.source.contains(&format!(
+                        "\n\ncomponent {} inherits Rectangle {{\n",
+                        part.name
+                    )),
                     "{name}"
                 );
+                assert!(
+                    part.source.starts_with("// weft:source slint embed\n"),
+                    "{name}"
+                );
+                let back = import_slint(
+                    &part.source,
+                    &ImportOptions {
+                        catalog: &catalog,
+                        tokens: &tokens,
+                    },
+                );
+                assert_eq!(serialize(&back.unwrap()), serialize(&doc), "{name}");
                 assert!(!part.source.contains("inherits Window"), "{name}");
                 assert!(!part.source.contains("export component"), "{name}");
                 let host = host_of(std::slice::from_ref(&part));
@@ -396,4 +410,37 @@ fn an_embedded_screen_compiles_inside_a_host_window() {
     let host = host_of(&[login.1.clone(), other.1.clone()]);
     let (errors, built) = compile(&host, "Host");
     assert!(errors.is_empty() && built, "{errors:#?}\n{host}");
+}
+
+#[test]
+fn an_embedded_screen_reads_back_only_as_itself() {
+    let (catalog, tokens) = setup();
+    let markup = std::fs::read_to_string(here("../../corpus/login/screen.weft")).unwrap();
+    let doc = document(&markup, &catalog, &tokens);
+    let options = GenerateOptions {
+        catalog: &catalog,
+        tokens: &tokens,
+        name: Some("sign-in"),
+    };
+    let import = ImportOptions {
+        catalog: &catalog,
+        tokens: &tokens,
+    };
+    let source = generate_embedded(&doc, &options).unwrap().source;
+    assert!(source.starts_with("// weft:source slint embed name=sign-in\n"));
+    assert!(source.contains("\ncomponent SignInScreen inherits Rectangle {\n"));
+    assert_eq!(serialize(&import_slint(&source, &import).unwrap()), markup);
+
+    let edited = source.replace("text: \"Sign in\"", "text: \"Log in\"");
+    assert_ne!(edited, source);
+    // The mark belongs to one form: with it, or without it, on the other form is an edit.
+    let unmarked = source.replace(" embed name=sign-in", " name=sign-in");
+    let window = generate(&doc, &options).unwrap();
+    let marked = window.replace(" name=sign-in", " embed name=sign-in");
+    for changed in [edited, unmarked, marked] {
+        assert!(
+            matches!(import_slint(&changed, &import), Err(ImportError::Edited)),
+            "{changed}"
+        );
+    }
 }

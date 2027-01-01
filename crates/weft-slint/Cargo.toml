@@ -45,6 +45,10 @@ name = "screenshots"
 required-features = ["runtime"]
 
 [[test]]
+name = "canvas"
+required-features = ["runtime"]
+
+[[test]]
 name = "runtime"
 required-features = ["runtime"]
 
