@@ -14,20 +14,21 @@ pub struct Session {
     editor: Editor,
     undo: Vec<Document>,
     redo: Vec<Document>,
-    /// Canonical markup captured at [`open`](Self::open). Undo and redo set `dirty` from it.
-    opened: String,
+    /// Canonical markup of the last [`open`](Self::open) or successful [`save`](Self::save). Undo
+    /// and redo set `dirty` from it.
+    saved: String,
 }
 
 impl Session {
     /// Opens the markup at `path` the way [`Editor::open`] does, and remembers its canonical markup.
     pub fn open(path: &Path) -> Result<Session, EditorError> {
         let editor = Editor::open(path)?;
-        let opened = serialize(editor.document());
+        let saved = serialize(editor.document());
         Ok(Session {
             editor,
             undo: Vec::new(),
             redo: Vec::new(),
-            opened,
+            saved,
         })
     }
 
@@ -48,14 +49,21 @@ impl Session {
         Ok(())
     }
 
+    /// Saves the way [`Editor::save`] does. Undo and redo can still reach the documents from before.
+    pub fn save(&mut self, path: Option<&Path>) -> Result<(), EditorError> {
+        self.editor.save(path)?;
+        self.saved = serialize(self.editor.document());
+        Ok(())
+    }
+
     /// Restores the previous document. `dirty` is true when the restored markup differs from
-    /// the markup captured at [`open`](Self::open). Returns false when the undo stack is empty.
+    /// the markup last opened or saved. Returns false when the undo stack is empty.
     pub fn undo(&mut self) -> bool {
         exchange(
             &mut self.editor,
             &mut self.undo,
             &mut self.redo,
-            &self.opened,
+            &self.saved,
         )
     }
 
@@ -66,7 +74,7 @@ impl Session {
             &mut self.editor,
             &mut self.redo,
             &mut self.undo,
-            &self.opened,
+            &self.saved,
         )
     }
 }
@@ -76,13 +84,13 @@ fn exchange(
     editor: &mut Editor,
     source: &mut Vec<Document>,
     dest: &mut Vec<Document>,
-    opened: &str,
+    saved: &str,
 ) -> bool {
     let Some(document) = source.pop() else {
         return false;
     };
     dest.push(editor.document_clone());
-    let dirty = serialize(&document) != opened;
+    let dirty = serialize(&document) != saved;
     editor.replace_document(document, dirty);
     true
 }

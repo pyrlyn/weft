@@ -81,7 +81,9 @@ fn slint_bindings_header() -> PathBuf {
         .unwrap()
         .to_owned();
     Path::new(&manifest)
-        .join("../../../swift/Sources/CSlintBindings/slint_bindings.h")
+        .parent()
+        .unwrap()
+        .join("../../swift/Sources/CSlintBindings/slint_bindings.h")
         .canonicalize()
         .unwrap()
 }

@@ -21,8 +21,8 @@ use slint_bindings_ffi::{
 };
 use weft_studio_ffi::WsEditor;
 use weft_studio_ffi::abi::{
-    ws_api_version, ws_editor_free, ws_editor_new, ws_last_error, ws_open, ws_save, ws_state_json,
-    ws_string_free, ws_surface_new,
+    ws_api_version, ws_apply_patches, ws_editor_free, ws_editor_new, ws_last_error, ws_open,
+    ws_redo, ws_save, ws_state_json, ws_string_free, ws_surface_new, ws_undo,
 };
 
 const CORPUS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../corpus");
@@ -217,6 +217,86 @@ fn a_save_round_trips_through_the_abi() {
 }
 
 #[test]
+fn a_document_is_edited_undone_redone_and_saved_through_the_abi() {
+    let scratch = Scratch::new("edit");
+    let original = br#"<screen id="s" weft="0.3" label="Hi"><text id="t">Hi</text></screen>"#;
+    let file = scratch.write("screen.weft", original);
+    let saved = || std::fs::read_to_string(&file).unwrap();
+    let bye = c"[{\"op\":\"set\",\"id\":\"t\",\"prop\":\"text\",\"value\":\"Bye\"}]";
+    let gone = c"[{\"op\":\"set\",\"id\":\"gone\",\"prop\":\"text\",\"value\":\"x\"}]";
+    let mut events = Vec::new();
+    let editor = editor(&mut events);
+    let dirty = || state(editor)["dirty"].as_bool().unwrap();
+    // SAFETY: a live editor and NUL-terminated strings.
+    unsafe {
+        assert!(ws_open(editor, c(&file).as_ptr()), "{}", last_error());
+        assert!(!dirty());
+
+        assert!(ws_apply_patches(editor, bye.as_ptr()), "{}", last_error());
+        assert!(dirty());
+        assert!(ws_undo(editor), "{}", last_error());
+        assert!(!dirty());
+        assert!(ws_redo(editor), "{}", last_error());
+        assert!(dirty());
+
+        // A rejected list changes nothing and says why.
+        assert!(!ws_apply_patches(editor, gone.as_ptr()));
+        let message = last_error();
+        assert!(message.contains("rejected\nW"), "{message}");
+        assert!(message.contains("gone"), "{message}");
+
+        assert!(ws_save(editor, ptr::null()), "{}", last_error());
+        assert!(saved().contains(">Bye</text>"), "{}", saved());
+        assert!(!dirty());
+
+        // The file has the edit now, so the document from before it is the unsaved one.
+        assert!(ws_undo(editor), "{}", last_error());
+        assert!(dirty());
+        assert!(ws_save(editor, ptr::null()), "{}", last_error());
+        assert!(saved().contains(">Hi</text>"), "{}", saved());
+        ws_editor_free(editor);
+    }
+    // The open, the edit, undo, redo, the save, undo and the save. The rejected list sends none.
+    assert_eq!(events, vec![json!({ "v": 0, "type": "changed" }); 7]);
+}
+
+#[test]
+fn an_edit_that_cannot_be_made_fails_and_sends_no_event() {
+    let scratch = Scratch::new("edit-errors");
+    let screen = scratch.login();
+    let mut events = Vec::new();
+    let editor = editor(&mut events);
+    // SAFETY: each pointer is null, a live editor or a NUL-terminated string.
+    unsafe {
+        for call in [ws_undo, ws_redo] {
+            assert!(!call(editor));
+            assert!(last_error().contains("no document"), "{}", last_error());
+            assert!(!call(ptr::null_mut()));
+            assert!(last_error().contains("null editor"), "{}", last_error());
+        }
+        assert!(!ws_apply_patches(editor, c"[]".as_ptr()));
+        assert!(last_error().contains("no document"), "{}", last_error());
+
+        assert!(ws_open(editor, c(&screen).as_ptr()), "{}", last_error());
+        for call in [ws_undo, ws_redo] {
+            assert!(!call(editor));
+            assert!(ws_last_error().is_null(), "nothing to do is no error");
+        }
+        assert!(!ws_apply_patches(editor, ptr::null()));
+        assert!(last_error().contains("null patch list"), "{}", last_error());
+        assert!(!ws_apply_patches(editor, c"\xff".as_ptr()));
+        assert!(last_error().contains("UTF-8"), "{}", last_error());
+        assert!(!ws_apply_patches(editor, c"[".as_ptr()));
+        assert!(last_error().contains("not JSON"), "{}", last_error());
+        assert!(!ws_apply_patches(editor, c"{}".as_ptr()));
+        assert!(last_error().contains("rejected"), "{}", last_error());
+        assert_eq!(state(editor)["dirty"], false);
+        ws_editor_free(editor);
+    }
+    assert_eq!(events.len(), 1, "only the open is an event: {events:?}");
+}
+
+#[test]
 fn bad_input_fails_with_a_message() {
     let scratch = Scratch::new("errors");
     let screen = scratch.login();
@@ -367,6 +447,9 @@ fn the_macos_static_library_exports_ws_and_sb_calls() {
     let symbols = String::from_utf8_lossy(&nm.stdout);
     for name in [
         "_ws_open",
+        "_ws_apply_patches",
+        "_ws_undo",
+        "_ws_redo",
         "_ws_surface_new",
         "_sb_host_render",
         "_sb_host_free",

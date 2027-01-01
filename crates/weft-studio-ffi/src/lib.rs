@@ -18,8 +18,9 @@ use serde::Serialize;
 use serde_json::{Value as Json, json};
 use slint_bindings_ffi::SbHost;
 use slint_interpreter::Value;
+use weft_core::Diagnostic;
 use weft_slint::GenerateError;
-use weft_studio::{Editor, EditorError};
+use weft_studio::{Editor, EditorError, Session};
 
 #[allow(unsafe_code)]
 pub mod abi;
@@ -29,6 +30,8 @@ pub const WS_API_VERSION: u32 = 0;
 
 /// Decision 8 of T69.1: one style on both platforms, the one the screenshot baselines use.
 const STYLE: &str = "fluent";
+
+const NO_DOCUMENT: &str = "no document is open";
 
 thread_local! {
     static LAST_ERROR: RefCell<Option<CString>> = const { RefCell::new(None) };
@@ -95,10 +98,10 @@ fn changed() -> Json {
     json!({ "v": WS_API_VERSION, "type": "changed" })
 }
 
-/// One editor window's document. Every call must come from the thread that created it, the UI
-/// thread, as slint-bindings requires of its hosts.
+/// One editor window's document and its undo history. Every call must come from the thread that
+/// created it, the UI thread, as slint-bindings requires of its hosts.
 pub struct WsEditor {
-    editor: Option<Editor>,
+    session: Option<Session>,
     sink: Sink,
     thread: ThreadId,
 }
@@ -113,7 +116,7 @@ struct Versioned<T> {
 impl WsEditor {
     fn new(on_event: WsEventFn, user_data: *mut c_void) -> WsEditor {
         WsEditor {
-            editor: None,
+            session: None,
             sink: Sink {
                 on_event,
                 user_data,
@@ -131,23 +134,39 @@ impl WsEditor {
     }
 
     fn document(&self) -> Result<&Editor, String> {
-        self.editor
+        self.session
             .as_ref()
-            .ok_or_else(|| "no document is open".to_owned())
+            .map(Session::editor)
+            .ok_or_else(|| NO_DOCUMENT.to_owned())
     }
 
-    /// A failed open keeps the document that was open before.
+    fn session(&mut self) -> Result<&mut Session, String> {
+        self.session.as_mut().ok_or_else(|| NO_DOCUMENT.to_owned())
+    }
+
+    /// A failed open keeps the document that was open before, with its history.
     fn open(&mut self, path: &Path) -> Result<(), String> {
-        self.editor = Some(Editor::open(path).map_err(describe)?);
+        self.session = Some(Session::open(path).map_err(describe)?);
         Ok(())
     }
 
     fn save(&mut self, path: Option<&Path>) -> Result<(), String> {
-        let editor = self
-            .editor
-            .as_mut()
-            .ok_or_else(|| "no document is open".to_owned())?;
-        editor.save(path).map_err(describe)
+        self.session()?.save(path).map_err(describe)
+    }
+
+    fn apply_patches(&mut self, patches: &str) -> Result<(), String> {
+        let session = self.session()?;
+        let patches = serde_json::from_str(patches)
+            .map_err(|e| format!("the patch list is not JSON: {e}"))?;
+        session.apply(&patches).map_err(|d| rejection(&d))
+    }
+
+    fn undo(&mut self) -> Result<bool, String> {
+        Ok(self.session()?.undo())
+    }
+
+    fn redo(&mut self) -> Result<bool, String> {
+        Ok(self.session()?.redo())
     }
 
     fn state_json(&self) -> Result<String, String> {
@@ -186,6 +205,16 @@ impl WsEditor {
             .map_err(|e| format!("the generated screen has no perform callback: {e}"))?;
         Ok(host)
     }
+}
+
+/// Why the core rejected a patch list, one diagnostic per line with its code, which a shell can
+/// match.
+fn rejection(diagnostics: &[Diagnostic]) -> String {
+    let mut text = "the patch list was rejected".to_owned();
+    for d in diagnostics {
+        text.push_str(&format!("\n{} {}: {}", d.code.as_str(), d.path, d.message));
+    }
+    text
 }
 
 /// The error and its causes on one line, then the diagnostics behind a syntax error or a refused
