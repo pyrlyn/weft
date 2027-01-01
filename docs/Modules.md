@@ -130,7 +130,7 @@ Two thin adapters of `weft-binding` to a JavaScript host. Each export reads JSON
 
 The Rust side of WeftStudio, the desktop editor.
 
-- [`crates/weft-studio`](../crates/weft-studio/src/lib.rs) is the document core: one screen opened from a `.weft` file with the project above it, edited by patch lists (SPEC §7) with undo and redo, saved canonical, and the input a Slint surface renders. `Canvas` places several screens as frames and keeps the view and the selection. It has no Slint crate. Depends on `weft-core`, `weft-catalog` and `weft-slint`.
+- [`crates/weft-studio`](../crates/weft-studio/src/lib.rs) is the document core: one screen opened from a `.weft` file with the project above it, edited by patch lists (SPEC §7) with undo and redo, saved canonical, and the input a Slint surface renders. `Canvas` places several screens as frames and keeps the view, which can snap to a 48-pixel grid, and the selection. It has no Slint crate. Depends on `weft-core`, `weft-catalog` and `weft-slint`.
 - [`crates/weft-studio-ffi`](../crates/weft-studio-ffi/src/lib.rs) is the C ABI: the `ws_*` editor calls over `weft-studio` (open, save, `ws_apply_patches`, `ws_undo`, `ws_redo`, the state as JSON and the surface), linked together with the `sb_*` surface calls of [slint-bindings](https://github.com/pyrlyn/slint-bindings), so a shell loads one Rust library. Everything a shell passes in is treated as untrusted; only the `abi` module holds unsafe code. Depends on `weft-studio` and `weft-slint`.
 
 ### weft-snapshots

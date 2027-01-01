@@ -20,6 +20,8 @@ const FRAME_HEIGHT: f64 = 800.0;
 const FRAME_GAP: f64 = 80.0;
 /// The smallest gap between two ruler ticks, in screen pixels.
 const MIN_RULER_GAP: f64 = 48.0;
+/// The grid [`Canvas::snap_pan`] rounds to, in screen pixels.
+const PAN_GRID: f64 = 48.0;
 /// Past this many ticks the list is not a viewport. Returning it would not finish.
 const MAX_RULER_TICKS: f64 = 1_000_000.0;
 
@@ -165,6 +167,13 @@ impl Canvas {
         self.pan_x += dx;
         self.pan_y += dy;
         true
+    }
+
+    /// Rounds the pan to the nearest multiple of 48 screen pixels on each axis, halfway away from
+    /// zero. An axis that is not finite is left as it is. [`pan_by`](Self::pan_by) never snaps.
+    pub fn snap_pan(&mut self) {
+        self.pan_x = snap(self.pan_x);
+        self.pan_y = snap(self.pan_y);
     }
 
     /// Multiplies the zoom by `factor`, keeping the canvas point under `(x, y)` still.
@@ -429,6 +438,14 @@ fn parent_path(path: &str) -> Option<String> {
         return Some(above.to_owned());
     }
     Some(parent.to_owned())
+}
+
+fn snap(pan: f64) -> f64 {
+    if !pan.is_finite() {
+        return pan;
+    }
+    // Adding zero turns the -0.0 of a small negative pan into 0.0.
+    (pan / PAN_GRID).round() * PAN_GRID + 0.0
 }
 
 /// Smallest step of the form 1, 2 or 5 times a power of ten with `step * zoom >= 48`.
