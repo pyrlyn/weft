@@ -50,6 +50,16 @@ Result: `crates/weft-studio/tests/history.rs`.
 Model: Cursor / grok-4.7 · Status: done · Priority: P2 · Complexity: 3
 Check: `cargo test -p weft-studio`.
 
+### T69.3i. Patches, undo and redo on the C ABI
+
+Part of T69 milestone 3, on top of T69.3h (`Session`). A shell can edit the open document: `ws_apply_patches` takes a SPEC §7 patch list as JSON, and `ws_undo` and `ws_redo` walk the history. Each sends `changed` when it succeeds. A rejected list leaves the document as it was, and `ws_last_error` has one diagnostic per line with its code. An undo or redo with nothing left returns false without a message. The API version stays 0, because the calls are new and the JSON is the same.
+
+`Session::save` sets the markup that undo and redo compare `dirty` with. Before it, undoing a saved edit would have reported the document as saved.
+
+Result: `crates/weft-studio-ffi/tests/e2e.rs`, `crates/weft-studio/tests/history.rs`. The shells have no editing controls yet.
+Model: Claude Code / claude-opus-5-6 · Status: done · Priority: P2 · Complexity: 2
+Check: `cargo test -p weft-studio-ffi -p weft-studio`.
+
 ### T69.3c. Apply a patch and the dirty flag
 
 Part of T69 milestone 3, beside T69.3b (layers and inspect). `Editor` applies a SPEC §7 patch list and records whether the canonical markup changed. Undo is not included: there is no inverse-patch helper and no undo stack.

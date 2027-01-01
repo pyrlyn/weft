@@ -5685,6 +5685,7 @@ dependencies = [
  "serde_json",
  "slint-bindings-ffi",
  "slint-interpreter",
+ "weft-core",
  "weft-slint",
  "weft-studio",
 ]

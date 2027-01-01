@@ -14,8 +14,8 @@ typedef struct SbHost SbHost;
 // The version of the `ws_*` API and of the JSON it sends; a shell refuses any other.
 #define WS_API_VERSION 0
 
-// One editor window's document. Every call must come from the thread that created it, the UI
-// thread, as slint-bindings requires of its hosts.
+// One editor window's document and its undo history. Every call must come from the thread that
+// created it, the UI thread, as slint-bindings requires of its hosts.
 typedef struct WsEditor WsEditor;
 
 // The shell's event callback: `user_data`, then one event as UTF-8 JSON, valid during the call.
@@ -51,6 +51,28 @@ bool ws_open(struct WsEditor *editor, const char *path);
 // # Safety
 // `editor` is null or live; `path` is null or a NUL-terminated string.
 bool ws_save(struct WsEditor *editor, const char *path);
+
+// Applies `patches_json`, a patch list as UTF-8 JSON (SPEC §7), to the open document. False when
+// the list is rejected: the document stays as it was, and `ws_last_error` has the reason and one
+// diagnostic per line. True, with a `changed` event, when the list is accepted.
+//
+// # Safety
+// `editor` is null or live; `patches_json` is null or a NUL-terminated string.
+bool ws_apply_patches(struct WsEditor *editor, const char *patches_json);
+
+// Takes back the last patch list that changed the document. True, with a `changed` event, when
+// there was one. False without a message when there is nothing to undo.
+//
+// # Safety
+// `editor` is null or live.
+bool ws_undo(struct WsEditor *editor);
+
+// Applies again what `ws_undo` took back, until another patch list changes the document. True,
+// with a `changed` event, when there was something. False without a message otherwise.
+//
+// # Safety
+// `editor` is null or live.
+bool ws_redo(struct WsEditor *editor);
 
 // The open document's state as JSON (`v`, `path`, `title`, `screen`, `dirty`, `diagnostics`,
 // `project`, `project_diagnostics`). Null without a document. Free with `ws_string_free`.

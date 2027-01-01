@@ -68,6 +68,40 @@ namespace WeftStudio.Native
         internal static extern bool ws_save(WsEditor* editor, byte* path);
 
         /// <summary>
+        ///  Applies `patches_json`, a patch list as UTF-8 JSON (SPEC §7), to the open document. False when
+        ///  the list is rejected: the document stays as it was, and `ws_last_error` has the reason and one
+        ///  diagnostic per line. True, with a `changed` event, when the list is accepted.
+        ///
+        ///  # Safety
+        ///  `editor` is null or live; `patches_json` is null or a NUL-terminated string.
+        /// </summary>
+        [DllImport(__DllName, EntryPoint = "ws_apply_patches", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: MarshalAs(UnmanagedType.U1)]
+        internal static extern bool ws_apply_patches(WsEditor* editor, byte* patches_json);
+
+        /// <summary>
+        ///  Takes back the last patch list that changed the document. True, with a `changed` event, when
+        ///  there was one. False without a message when there is nothing to undo.
+        ///
+        ///  # Safety
+        ///  `editor` is null or live.
+        /// </summary>
+        [DllImport(__DllName, EntryPoint = "ws_undo", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: MarshalAs(UnmanagedType.U1)]
+        internal static extern bool ws_undo(WsEditor* editor);
+
+        /// <summary>
+        ///  Applies again what `ws_undo` took back, until another patch list changes the document. True,
+        ///  with a `changed` event, when there was something. False without a message otherwise.
+        ///
+        ///  # Safety
+        ///  `editor` is null or live.
+        /// </summary>
+        [DllImport(__DllName, EntryPoint = "ws_redo", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: MarshalAs(UnmanagedType.U1)]
+        internal static extern bool ws_redo(WsEditor* editor);
+
+        /// <summary>
         ///  The open document's state as JSON (`v`, `path`, `title`, `screen`, `dirty`, `diagnostics`,
         ///  `project`, `project_diagnostics`). Null without a document. Free with `ws_string_free`.
         ///
@@ -108,8 +142,8 @@ namespace WeftStudio.Native
     }
 
     /// <summary>
-    ///  One editor window's document. Every call must come from the thread that created it, the UI
-    ///  thread, as slint-bindings requires of its hosts.
+    ///  One editor window's document and its undo history. Every call must come from the thread that
+    ///  created it, the UI thread, as slint-bindings requires of its hosts.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
     internal unsafe partial struct WsEditor

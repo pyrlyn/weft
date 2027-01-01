@@ -10,17 +10,25 @@ use slint_bindings_ffi::SbHost;
 
 use crate::{WS_API_VERSION, WsEditor, WsEventFn, changed, guard, last_error};
 
+/// The string a shell passed as its `what`, which names it in the message of a failed call.
+///
 /// # Safety
 /// `text` is null or a NUL-terminated string valid for the call.
-unsafe fn path_arg<'a>(text: *const c_char) -> Result<&'a Path, String> {
+unsafe fn text_arg<'a>(text: *const c_char, what: &str) -> Result<&'a str, String> {
     if text.is_null() {
-        return Err("a null path was passed".into());
+        return Err(format!("a null {what} was passed"));
     }
     // SAFETY: forwarded caller contract.
     let text = unsafe { CStr::from_ptr(text) };
     text.to_str()
-        .map(Path::new)
-        .map_err(|_| "the path is not valid UTF-8".into())
+        .map_err(|_| format!("the {what} is not valid UTF-8"))
+}
+
+/// # Safety
+/// `text` is null or a NUL-terminated string valid for the call.
+unsafe fn path_arg<'a>(text: *const c_char) -> Result<&'a Path, String> {
+    // SAFETY: forwarded caller contract.
+    unsafe { text_arg(text, "path") }.map(Path::new)
 }
 
 /// # Safety
@@ -108,6 +116,70 @@ pub unsafe extern "C" fn ws_save(editor: *mut WsEditor, path: *const c_char) -> 
         let sink = editor.sink;
         sink.emit(&changed());
         Ok(true)
+    })
+}
+
+/// Applies `patches_json`, a patch list as UTF-8 JSON (SPEC §7), to the open document. False when
+/// the list is rejected: the document stays as it was, and `ws_last_error` has the reason and one
+/// diagnostic per line. True, with a `changed` event, when the list is accepted.
+///
+/// # Safety
+/// `editor` is null or live; `patches_json` is null or a NUL-terminated string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn ws_apply_patches(
+    editor: *mut WsEditor,
+    patches_json: *const c_char,
+) -> bool {
+    guard(false, || {
+        // SAFETY: forwarded caller contract.
+        let (editor, patches) =
+            unsafe { (editor_mut(editor)?, text_arg(patches_json, "patch list")?) };
+        editor.apply_patches(patches)?;
+        let sink = editor.sink;
+        sink.emit(&changed());
+        Ok(true)
+    })
+}
+
+/// Takes back the last patch list that changed the document. True, with a `changed` event, when
+/// there was one. False without a message when there is nothing to undo.
+///
+/// # Safety
+/// `editor` is null or live.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn ws_undo(editor: *mut WsEditor) -> bool {
+    // SAFETY: forwarded caller contract.
+    unsafe { step(editor, WsEditor::undo) }
+}
+
+/// Applies again what `ws_undo` took back, until another patch list changes the document. True,
+/// with a `changed` event, when there was something. False without a message otherwise.
+///
+/// # Safety
+/// `editor` is null or live.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn ws_redo(editor: *mut WsEditor) -> bool {
+    // SAFETY: forwarded caller contract.
+    unsafe { step(editor, WsEditor::redo) }
+}
+
+/// One step through the history, and `changed` when it moved.
+///
+/// # Safety
+/// `editor` is null or live.
+unsafe fn step(
+    editor: *mut WsEditor,
+    take: impl FnOnce(&mut WsEditor) -> Result<bool, String>,
+) -> bool {
+    guard(false, || {
+        // SAFETY: forwarded caller contract.
+        let editor = unsafe { editor_mut(editor)? };
+        let moved = take(editor)?;
+        let sink = editor.sink;
+        if moved {
+            sink.emit(&changed());
+        }
+        Ok(moved)
     })
 }
 

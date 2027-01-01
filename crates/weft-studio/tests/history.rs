@@ -112,6 +112,26 @@ fn a_second_apply_clears_redo() {
 }
 
 #[test]
+fn after_a_save_dirty_compares_with_the_saved_markup() {
+    let (scratch, mut session) = open_login("history-save");
+    session.apply(&patches(DANGER)).unwrap();
+    session.save(None).unwrap();
+    assert!(!session.editor().state().dirty);
+
+    // The file has "danger" now: the opened document is the one that is not saved.
+    assert!(session.undo());
+    assert!(session.editor().state().dirty);
+    assert!(session.redo());
+    assert!(!session.editor().state().dirty);
+
+    // A save that fails changes nothing.
+    assert!(session.undo());
+    let nowhere = scratch.0.join("no/such/dir/screen.weft");
+    assert!(session.save(Some(&nowhere)).is_err());
+    assert!(session.editor().state().dirty);
+}
+
+#[test]
 fn undo_on_a_fresh_session_returns_false() {
     let (_scratch, mut session) = open_login("history-fresh");
 
