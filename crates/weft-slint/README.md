@@ -3,7 +3,8 @@
 Weft to Slint and back (SPEC §9, "To Slint" and "From Slint").
 
 - `generate` turns a strictly valid screen into one `.slint` file for Slint 1.x and its `std-widgets.slint`.
-- `import_slint` reads a file that `generate` printed back into the same Weft document.
+- `import_slint` reads what `generate` or `generate_embedded` printed back into the same Weft document.
+- `generate_embedded` prints the same screen as a component without a window, and `assemble_canvas` places several of those in one window (see "The canvas window").
 - `read_slint` (crate feature `import`) reads a file `import_slint` rejects, from the Slint syntax tree, and lists what it could not keep.
 
 ```rust
@@ -22,7 +23,7 @@ The crate is pure Rust over `weft-core` and `weft-catalog`. The Slint compiler (
 
 | Part | Slint |
 | --- | --- |
-| Source comment | `// weft:source slint` and the canonical markup, one line per comment line |
+| Source comment | `// weft:source slint` and the canonical markup, one line per comment line. `generate_embedded` writes `// weft:source slint embed` |
 | Imports | Only the std widgets the screen uses |
 | Component | `export component <Name>Screen inherits Window`, `title` from the screen's `label`. `generate_embedded` prints `component <Name>Screen inherits Rectangle` instead, not exported, so a host can place several screens in its own window: the role is `main`, `label` is `accessible-label`, the preferred size is the screen box's, and a `menu` is refused (`MenuBar` belongs to a `Window`) |
 | Data | One `in-out property` per root data path a binding reads: `$.email` → `email`, `$.user.email` → `user-email` |
@@ -30,6 +31,24 @@ The crate is pure Rust over `weft-core` and `weft-catalog`. The Slint compiler (
 | Body | A `VerticalBox` named after the screen id, holding the elements |
 
 A host sets and reads the data through the properties (`set_email`, `get_email` in Rust) and handles every event in `on_perform`.
+
+## The canvas window
+
+`assemble_canvas` prints one window, `WeftCanvas`, that shows several embedded screens as frames. It is a view of `weft_studio::Canvas`: the host copies the pan, the zoom and the ruler ticks into it, and both put a frame at `screen = canvas * zoom + pan`, from the top left of the window. The rulers lie over the top and left edge.
+
+| Property or callback | Meaning |
+| --- | --- |
+| `pan-x`, `pan-y`, `zoom` | The view |
+| `selected-frame` | The index of the outlined frame, -1 for none |
+| `ruler-x`, `ruler-y` | The ticks: `[{ at: length, label: string }]` |
+| `screen-<index>-<name>` | The data property `<name>` of one screen. `runtime::apply_canvas_data` fills them from sample data |
+| `perform(screen, action, id)` | An event: the id given with the screen, the action and the element id |
+
+The grid has a line every 48px at zoom 1, and moves and scales with the frames. Colors come from `Palette`, so the window follows the light and dark scheme.
+
+Zoom needs a renderer that applies transforms. A frame's box is sized by `zoom`, and the screen inside is scaled with `transform-scale`, because its lengths are written in px. Slint 1.18.1's software renderer ignores `transform-scale`. There a frame grows or shrinks while its screen keeps its size and is cut off at the frame's edge.
+
+The window does not move its own view: it has no wheel or drag handling. Two screens with one component name are refused, because one file cannot hold both; `GenerateOptions::name` gives another name.
 
 ## Mapping
 

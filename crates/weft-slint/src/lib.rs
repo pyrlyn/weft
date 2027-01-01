@@ -1,11 +1,13 @@
 //! Slint for Weft (SPEC §9, "To Slint" and "From Slint"): `generate` prints one `.slint`
 //! component per screen for Slint 1.x and its `std-widgets.slint`, and `import_slint` reads such a
 //! file back into the Weft document it came from. `generate_embedded` prints the same screen as a
-//! component that does not inherit `Window`, so a host can place several screens in one surface.
+//! component that does not inherit `Window`, so a host can place several screens in one surface,
+//! and `assemble_canvas` prints such a host: one window with the screens as frames.
 //! `read_slint` (feature `import`) reads a file `import_slint` rejects, from the Slint syntax tree.
 //! `runtime` (feature `runtime`) compiles the generated source with the Slint interpreter and fills
 //! it with sample data. The mapping is documented in this crate's README.
 
+mod canvas;
 mod data;
 mod generate;
 mod import;
@@ -17,6 +19,9 @@ mod read_expr;
 #[cfg(feature = "runtime")]
 pub mod runtime;
 
+pub use canvas::{
+    AssembleError, CANVAS_COMPONENT, CanvasScreen, CanvasTick, CanvasView, assemble_canvas,
+};
 pub use generate::{
     EmbeddedComponent, GenerateError, GenerateOptions, generate, generate_embedded,
 };

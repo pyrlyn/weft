@@ -17,6 +17,8 @@ use crate::names::{clash_key, element_name, identifier, string, type_name};
 
 /// The first line of the source comment; `import_slint` looks for it.
 pub(crate) const MARKER: &str = "// weft:source slint";
+/// The word after the marker when the component is the one `generate_embedded` prints.
+pub(crate) const EMBED: &str = "embed";
 const INDENT: &str = "    ";
 /// CSS `rem` against the browser default; Slint `px` are logical pixels like CSS ones.
 const PX_PER_REM: f64 = 16.0;
@@ -50,7 +52,8 @@ pub struct EmbeddedComponent {
     pub name: String,
     /// The `std-widgets.slint` names the component uses, sorted.
     pub imports: Vec<&'static str>,
-    /// `component <Name>Screen inherits Rectangle { ... }`, with no import line and no source comment.
+    /// The source comment, marked `embed`, and `component <Name>Screen inherits Rectangle { ... }`.
+    /// It has no import line: one file holds several of these and imports each widget once.
     pub source: String,
 }
 
@@ -60,15 +63,8 @@ pub fn generate(
     document: &Document,
     options: &GenerateOptions<'_>,
 ) -> Result<String, GenerateError> {
-    let markup = serialize(document);
     let rendered = render(document, options, false)?;
-    let mut head = match options.name {
-        Some(n) => format!("{MARKER} name={n}\n"),
-        None => format!("{MARKER}\n"),
-    };
-    for line in markup.lines() {
-        head.push_str(&format!("// {line}\n"));
-    }
+    let mut head = source_comment(document, options, MARKER);
     if !rendered.imports.is_empty() {
         let list: Vec<&str> = rendered.imports.iter().copied().collect();
         head.push_str(&format!(
@@ -89,8 +85,24 @@ pub fn generate_embedded(
     Ok(EmbeddedComponent {
         name: rendered.name,
         imports: rendered.imports.into_iter().collect(),
-        source: rendered.body,
+        source: format!(
+            "{}\n{}",
+            source_comment(document, options, &format!("{MARKER} {EMBED}")),
+            rendered.body
+        ),
     })
+}
+
+/// The markup in line comments under `marker`, for `import_slint`.
+fn source_comment(document: &Document, options: &GenerateOptions<'_>, marker: &str) -> String {
+    let mut comment = match options.name {
+        Some(n) => format!("{marker} name={n}\n"),
+        None => format!("{marker}\n"),
+    };
+    for line in serialize(document).lines() {
+        comment.push_str(&format!("// {line}\n"));
+    }
+    comment
 }
 
 struct Rendered {

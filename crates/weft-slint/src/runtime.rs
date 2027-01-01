@@ -11,6 +11,9 @@ use slint_interpreter::{
     Compiler, ComponentDefinition, ComponentInstance, DiagnosticLevel, SharedString, Struct, Value,
 };
 
+use crate::canvas::data_property;
+use crate::names::properties;
+
 /// The generated source's one exported component, or the compiler's error messages.
 pub fn compile(source: &str, style: &str) -> Result<ComponentDefinition, Vec<String>> {
     let mut compiler = Compiler::default();
@@ -46,6 +49,27 @@ pub fn compile(source: &str, style: &str) -> Result<ComponentDefinition, Vec<Str
 /// the problems: a value of the wrong type, or a type the generator does not print. The other
 /// properties are still set.
 pub fn apply_data(instance: &ComponentInstance, source: &str, data: &Json) -> Vec<String> {
+    apply(instance, source, data, str::to_owned)
+}
+
+/// [`apply_data`] for one screen of a window from [`crate::assemble_canvas`]: `source` is the
+/// source of the screen's component and `index` its place in the canvas.
+pub fn apply_canvas_data(
+    instance: &ComponentInstance,
+    index: usize,
+    source: &str,
+    data: &Json,
+) -> Vec<String> {
+    apply(instance, source, data, |name| data_property(index, name))
+}
+
+/// `property` gives the instance's name of a property in `source`.
+fn apply(
+    instance: &ComponentInstance,
+    source: &str,
+    data: &Json,
+    property: impl Fn(&str) -> String,
+) -> Vec<String> {
     let mut flat = BTreeMap::new();
     flatten(data, "", &mut flat);
     let mut problems = vec![];
@@ -57,7 +81,7 @@ pub fn apply_data(instance: &ComponentInstance, source: &str, data: &Json) -> Ve
             .and_then(|parsed| json_to_value(&parsed, json, name))
             .and_then(|value| {
                 instance
-                    .set_property(name, value)
+                    .set_property(&property(name), value)
                     .map_err(|e| e.to_string())
             });
         if let Err(problem) = set {
@@ -81,18 +105,6 @@ enum Leaf {
     Bool,
     Int,
     Float,
-}
-
-/// The data properties the generator prints: `in-out property <type> name;`.
-fn properties(source: &str) -> Vec<(&str, &str)> {
-    source
-        .lines()
-        .filter_map(|line| {
-            let rest = line.trim().strip_prefix("in-out property <")?;
-            let (ty, name) = rest.split_once("> ")?;
-            Some((name.trim_end_matches(';'), ty))
-        })
-        .collect()
 }
 
 fn leaf(ty: &str) -> Result<Leaf, String> {

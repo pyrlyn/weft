@@ -75,6 +75,19 @@ pub fn string(text: &str) -> String {
     out
 }
 
+/// The data properties the generator printed in `source`, `in-out property <type> name;`, as
+/// `(name, type)`.
+pub fn properties(source: &str) -> Vec<(&str, &str)> {
+    source
+        .lines()
+        .filter_map(|line| {
+            let rest = line.trim().strip_prefix("in-out property <")?;
+            let (ty, name) = rest.split_once("> ")?;
+            Some((name.trim_end_matches(';'), ty))
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
