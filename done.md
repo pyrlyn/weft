@@ -60,6 +60,14 @@ Result: `crates/weft-studio/tests/edit.rs`.
 Model: Cursor / grok-4.7 · Status: done · Priority: P2 · Complexity: 3
 Check: `cargo test -p weft-studio`.
 
+### T69.2f. Snap the pan to the grid
+
+Part of T69 milestone 2, beside T69.2c (the rulers). `Canvas::snap_pan` rounds `pan_x` and `pan_y` to the nearest multiple of 48 screen pixels, halfway away from zero, and leaves an axis that is not finite as it is. `pan_by` and `zoom_at` move the view freely, so a shell snaps only when it asks for it. The C ABI has no canvas calls yet, so the shells cannot call it.
+
+Result: `Canvas::snap_pan`.
+Model: Claude Code / claude-opus-5-6 · Status: done · Priority: P2 · Complexity: 1
+Check: `cargo test -p weft-studio`.
+
 ### T69.2c. Ruler ticks
 
 Part of T69 milestone 2, beside T69.2b (the canvas model). Frames, pan, zoom, hit-testing and keyboard focus are already there. A ruler is session math on that view: the marks along one edge of the viewport. It does not read frames, and a save still writes only the screen.
