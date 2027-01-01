@@ -33,6 +33,7 @@ mod insert;
 mod layers;
 mod relocate;
 mod remove;
+mod set_prop;
 
 pub use history::Session;
 pub use layers::{Inspection, Layer};
@@ -223,6 +224,10 @@ impl Editor {
         &self.document
     }
 
+    pub(crate) fn catalog(&self) -> &Catalog {
+        &self.catalog
+    }
+
     pub(crate) fn document_clone(&self) -> Document {
         self.document.clone()
     }
@@ -273,9 +278,10 @@ impl Editor {
         layers::layers(&self.document)
     }
 
-    /// One element's kind, props, events and direct children, or nothing when `path` is absent.
+    /// One element's kind, props, events, direct children and own problems, or nothing when `path`
+    /// is absent.
     pub fn inspect(&self, path: &str) -> Option<Inspection> {
-        layers::inspect(&self.document, path)
+        layers::inspect(&self.document, &self.diagnostics, path)
     }
 
     /// The screen as Slint, and the project's `render.data` sample data (SPEC §10.6) when set.

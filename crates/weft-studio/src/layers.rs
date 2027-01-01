@@ -2,7 +2,7 @@
 //! of SPEC §6.1, the same names `element_paths` uses, so a patch can name what the list shows.
 //! Nothing here writes the document.
 
-use weft_core::{Child, Document, Node, Value, path_segment};
+use weft_core::{Child, Diagnostic, Document, Node, Value, path_segment};
 
 /// One row of the layers list, in document order: an element, then its children, then each slot.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -14,7 +14,8 @@ pub struct Layer {
 }
 
 /// What the inspector shows for one element. `children` are its direct elements, including the
-/// elements of its slots, in the same order as [`layers`].
+/// elements of its slots, in the same order as [`layers`]. `diagnostics` are the document's problems
+/// with this element, its attributes, its text or a slot of it, and not those of an element inside.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Inspection {
     pub path: String,
@@ -23,6 +24,7 @@ pub struct Inspection {
     pub props: Vec<(String, Value)>,
     pub on: Vec<(String, String)>,
     pub children: Vec<String>,
+    pub diagnostics: Vec<Diagnostic>,
 }
 
 struct Entry {
@@ -48,17 +50,36 @@ pub fn layers(document: &Document) -> Vec<Layer> {
 }
 
 /// The element at `path`, or nothing when the path is not in the document.
-pub fn inspect(document: &Document, path: &str) -> Option<Inspection> {
-    walk(document).into_iter().find_map(|entry| {
-        (entry.path == path).then_some(Inspection {
-            path: entry.path,
-            kind: entry.kind,
-            id: entry.id,
-            props: entry.props,
-            on: entry.on,
-            children: entry.children,
-        })
+pub fn inspect(document: &Document, diagnostics: &[Diagnostic], path: &str) -> Option<Inspection> {
+    let entries = walk(document);
+    let diagnostics = diagnostics
+        .iter()
+        .filter(|d| owner(&entries, &d.path) == Some(path))
+        .cloned()
+        .collect();
+    let entry = entries.into_iter().find(|entry| entry.path == path)?;
+    Some(Inspection {
+        path: entry.path,
+        kind: entry.kind,
+        id: entry.id,
+        props: entry.props,
+        on: entry.on,
+        children: entry.children,
+        diagnostics,
     })
+}
+
+/// The innermost element a diagnostic path points into, which may go on to an attribute, a text
+/// or a slot.
+fn owner<'a>(entries: &'a [Entry], path: &str) -> Option<&'a str> {
+    entries
+        .iter()
+        .map(|entry| entry.path.as_str())
+        .filter(|element| {
+            path.strip_prefix(element)
+                .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
+        })
+        .max_by_key(|element| element.len())
 }
 
 fn walk(document: &Document) -> Vec<Entry> {

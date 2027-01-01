@@ -120,6 +120,7 @@ Binding a prop is done (T69.3g, done.md).
 Moving an element is done (T69.3f, done.md).
 Inserting an element is done (T69.3d, done.md).
 Undo and redo of an applied patch are done (T69.3h, done.md), and the C ABI has them with the patch list (T69.3i, done.md).
+Setting a prop from the text typed in the inspector, and an element's own diagnostics in `Editor::inspect`, are done in `weft-studio` (T69.3j, done.md). The C ABI does not have them yet.
 T69.2a, the first slice of milestone 2, is done (`done.md`): `generate_embedded` prints a screen as a Slint component that does not inherit `Window`, so a later slice can place several screens on one surface. `assemble_canvas` does that, with pan, zoom, the rulers and the selected frame as properties of the window (T69.2e). Keyboard navigation on the surface is still open: a shell has to pass its keys to the model. Rulers in the canvas model are done (T69.2c).
 
 **Acceptance criteria.**

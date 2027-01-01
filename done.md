@@ -60,6 +60,18 @@ Result: `crates/weft-studio-ffi/tests/e2e.rs`, `crates/weft-studio/tests/history
 Model: Claude Code / claude-opus-5-6 · Status: done · Priority: P2 · Complexity: 2
 Check: `cargo test -p weft-studio-ffi -p weft-studio`.
 
+### T69.3j. Set a prop from the inspector
+
+Part of T69 milestone 3, on top of T69.3b (layers and inspect) and T69.3h (`Session`). `Session::set_prop` takes a path of the layers list, an attribute name and the text a person types, and writes one SPEC §7 patch: a `set`, or a `set-version` for `version` on the screen. The text is the value as markup writes it, so the catalog types a literal, and a binding and a token are typed the same way as in a file. No text removes the attribute. `weft_core::attribute_type` gives the parser's own answer for the type, so there is no second copy of that rule.
+
+A rejected value changes nothing and is not a step of the history. Its diagnostics name the element: a pointer into the patch list becomes `<path>/@<name>`. A path without an element is `W502` and an element without an id is `W202`. `Editor::inspect` also lists the document's own diagnostics of that element, and leaves those of the elements inside to them.
+
+Left: the calls on the C ABI, the attributes an element could take but does not have, and the layers tree and the inspector themselves, whose look is not decided.
+
+Result: `crates/weft-studio/tests/set_prop.rs`.
+Model: Claude Code / claude-opus-5-6 · Status: done · Priority: P2 · Complexity: 2
+Check: `cargo test -p weft-studio`.
+
 ### T69.2d. The canvas on the C ABI
 
 Part of T69 milestone 2. A shell can drive `weft_studio::Canvas`: `ws_canvas_open_dir` opens every `.weft` file of a directory as frames in file name order, `ws_canvas_state_json` reports the frames with their state and place, the view, the selection and the hover, and `ws_canvas_set_view`, `ws_canvas_move`, `ws_canvas_select`, `ws_canvas_hover` and `ws_canvas_save` change them. Each sends `changed` after it released the canvas, so the callback may read the state. A failed call keeps the previous value.

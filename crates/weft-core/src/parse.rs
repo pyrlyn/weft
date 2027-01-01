@@ -11,7 +11,7 @@ use crate::context::{misplaced_context, misplaced_entry, read_block};
 use crate::diagnostics::{Code, Diagnostic, Mode, Position, has_errors, sort_by_position};
 use crate::fragment;
 use crate::inline;
-use crate::model::{Catalog, Child, Document, Entry, Map, Node, PropType};
+use crate::model::{Catalog, Child, Document, Entry, Map, Node, PropType, Value};
 use crate::rules::{CONTEXT, EACH, ENTRY, SLOT, is_name, universal_prop};
 use crate::source::{ListSource, NodeSource, Source};
 use crate::syntax::{RawChild, RawElement, SyntaxResult, tokenize, tokenize_with};
@@ -157,6 +157,22 @@ pub fn parse_fragment(markup: &str, catalog: &Catalog) -> (Option<Node>, Vec<Dia
         return (None, diagnostics);
     }
     (wrapper, diagnostics)
+}
+
+/// The type an attribute of `node` is read with (SPEC §2.1), for an editor that takes a value as
+/// written: the same answer the parser gives, so typing a value and writing it in the file agree.
+/// Nothing when the literal stays a string.
+pub fn attribute_type(
+    document: &Document,
+    catalog: &Catalog,
+    node: &Node,
+    name: &str,
+) -> Option<PropType> {
+    let typing = match node.props.get("fragment") {
+        Some(Value::String(fragment)) if node.kind == fragment::USE => Some(fragment.as_str()),
+        _ => None,
+    };
+    prop_type(Some(catalog), &document.fragments, &node.kind, typing, name)
 }
 
 /// `typing` is the `fragment` attribute of a `<use>`, or the `type` of a `<param>`.
