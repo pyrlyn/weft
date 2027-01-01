@@ -7,7 +7,7 @@ tags:
 
 # Design: extension catalogs
 
-Status: **approved.** The creator approved this design and accepted the recommended answer to every open question; they are recorded under **Decisions**. Nothing here is implemented yet: T17.1–T17.3 build it. This document was T17.0, the design stage of T17. The prior art it relies on, with sources, is `research.md` §22.
+Status: **approved.** The creator approved this design and accepted the recommended answer to every open question; they are recorded under **Decisions**. It is built: T17.1 (specification and loader), T17.2 (tools and docs) and T17.3 (packages and the curated list) are done ([done.md](../done.md)). [SPEC §5](../SPEC.md#5-catalog), [§10.2](../SPEC.md#102-the-project-file) and [§10.4](../SPEC.md#104-catalog-extension) are the contract. The **Problem** section describes the state before them. This document was T17.0, the design stage of T17. The prior art it relies on, with sources, is `research.md` §22.
 
 ## Problem
 
@@ -370,7 +370,7 @@ Nothing enforces the list: two projects can still use the same prefix for differ
 
 ## Decisions
 
-The creator approved the design with the recommended answer to each of the twelve open questions. T17.1–T17.3 build these; an alternative is kept only where a later task may need it.
+The creator approved the design with the recommended answer to each of the twelve open questions. T17.1–T17.3 built these; an alternative is kept only where a later task may need it.
 
 1. **Namespace syntax: hyphen prefix.** A library owns the kinds named `<prefix>-…`. No grammar, parser, format version or generator change. Colon namespaces and a collision rule alone are rejected; `W711` remains as the backstop.
 2. **Prefix owner: the catalog author.** `prefix` is declared in the catalog and checked by the loader. No project aliases in T17. If prefixes clash in practice, an alias per catalog entry in `weft.json` can be added later without changing catalogs.
