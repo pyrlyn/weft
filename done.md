@@ -60,6 +60,16 @@ Result: `crates/weft-studio-ffi/tests/e2e.rs`, `crates/weft-studio/tests/history
 Model: Claude Code / claude-opus-5-6 · Status: done · Priority: P2 · Complexity: 2
 Check: `cargo test -p weft-studio-ffi -p weft-studio`.
 
+### T69.2d. The canvas on the C ABI
+
+Part of T69 milestone 2. A shell can drive `weft_studio::Canvas`: `ws_canvas_open_dir` opens every `.weft` file of a directory as frames in file name order, `ws_canvas_state_json` reports the frames with their state and place, the view, the selection and the hover, and `ws_canvas_set_view`, `ws_canvas_move`, `ws_canvas_select`, `ws_canvas_hover` and `ws_canvas_save` change them. Each sends `changed` after it released the canvas, so the callback may read the state. A failed call keeps the previous value.
+
+`Canvas` gained `open_dir`, `save`, `state`, `set_view`, `clear_selection` and the moves `Focus::NextFrame` and `Focus::PreviousFrame`. `ws_canvas_surface_new` waits for the Slint surface that draws the frames.
+
+Result: `crates/weft-studio-ffi/tests/canvas_abi.rs`, `crates/weft-studio/tests/canvas.rs`.
+Model: Claude Code / claude-opus-5-6 · Status: done · Priority: P2 · Complexity: 3
+Check: `cargo test -p weft-studio-ffi -p weft-studio`.
+
 ### T69.3c. Apply a patch and the dirty flag
 
 Part of T69 milestone 3, beside T69.3b (layers and inspect). `Editor` applies a SPEC §7 patch list and records whether the canonical markup changed. Undo is not included: there is no inverse-patch helper and no undo stack.

@@ -20,13 +20,26 @@ use slint_bindings_ffi::SbHost;
 use slint_interpreter::Value;
 use weft_core::Diagnostic;
 use weft_slint::GenerateError;
-use weft_studio::{Editor, EditorError, Session};
+use weft_studio::{Canvas, CanvasError, Editor, EditorError, Focus, Session};
 
 #[allow(unsafe_code)]
 pub mod abi;
 
 /// The version of the `ws_*` API and of the JSON it sends; a shell refuses any other.
 pub const WS_API_VERSION: u32 = 0;
+
+/// The `direction` of `ws_canvas_move`: the next element in document order, then the next frame.
+pub const WS_CANVAS_NEXT: u32 = 0;
+/// The previous element in document order, then the previous frame.
+pub const WS_CANVAS_PREVIOUS: u32 = 1;
+/// The parent element.
+pub const WS_CANVAS_PARENT: u32 = 2;
+/// The first child of the element.
+pub const WS_CANVAS_CHILD: u32 = 3;
+/// The screen of the next frame.
+pub const WS_CANVAS_NEXT_FRAME: u32 = 4;
+/// The screen of the previous frame.
+pub const WS_CANVAS_PREVIOUS_FRAME: u32 = 5;
 
 /// Decision 8 of T69.1: one style on both platforms, the one the screenshot baselines use.
 const STYLE: &str = "fluent";
@@ -126,11 +139,7 @@ impl WsEditor {
     }
 
     fn check_thread(&self) -> Result<(), String> {
-        if std::thread::current().id() == self.thread {
-            Ok(())
-        } else {
-            Err("the editor was called from a thread other than the one that created it".into())
-        }
+        on_thread(self.thread, "editor")
     }
 
     fn document(&self) -> Result<&Editor, String> {
@@ -204,6 +213,113 @@ impl WsEditor {
             })
             .map_err(|e| format!("the generated screen has no perform callback: {e}"))?;
         Ok(host)
+    }
+}
+
+/// Several screens as frames on one canvas. Every call must come from the thread that created it,
+/// the UI thread, as slint-bindings requires of its hosts.
+pub struct WsCanvas {
+    canvas: Canvas,
+    sink: Sink,
+    thread: ThreadId,
+}
+
+impl WsCanvas {
+    fn open_dir(
+        dir: &Path,
+        on_event: WsEventFn,
+        user_data: *mut c_void,
+    ) -> Result<WsCanvas, String> {
+        Ok(WsCanvas {
+            canvas: Canvas::open_dir(dir).map_err(describe_canvas)?,
+            sink: Sink {
+                on_event,
+                user_data,
+            },
+            thread: std::thread::current().id(),
+        })
+    }
+
+    fn check_thread(&self) -> Result<(), String> {
+        on_thread(self.thread, "canvas")
+    }
+
+    fn state_json(&self) -> Result<String, String> {
+        serde_json::to_string(&Versioned {
+            v: WS_API_VERSION,
+            inner: self.canvas.state(),
+        })
+        .map_err(|e| e.to_string())
+    }
+
+    fn set_view(&mut self, pan_x: f64, pan_y: f64, zoom: f64) -> Result<(), String> {
+        if self.canvas.set_view(pan_x, pan_y, zoom) {
+            Ok(())
+        } else {
+            Err(format!(
+                "pan {pan_x}, {pan_y} and zoom {zoom} are not a view"
+            ))
+        }
+    }
+
+    fn move_selection(&mut self, direction: u32) -> Result<bool, String> {
+        let focus = match direction {
+            WS_CANVAS_NEXT => Focus::Next,
+            WS_CANVAS_PREVIOUS => Focus::Previous,
+            WS_CANVAS_PARENT => Focus::Parent,
+            WS_CANVAS_CHILD => Focus::Child,
+            WS_CANVAS_NEXT_FRAME => Focus::NextFrame,
+            WS_CANVAS_PREVIOUS_FRAME => Focus::PreviousFrame,
+            other => return Err(format!("unknown canvas direction {other}")),
+        };
+        Ok(self.canvas.focus(focus))
+    }
+
+    /// `None` clears.
+    fn select(&mut self, frame: u32, path: Option<&str>) -> Result<(), String> {
+        let found = match path {
+            None => {
+                self.canvas.clear_selection();
+                true
+            }
+            Some(path) => self.canvas.select(frame as usize, path),
+        };
+        found.then_some(()).ok_or_else(|| no_element(frame, path))
+    }
+
+    /// `None` clears.
+    fn hover(&mut self, frame: u32, path: Option<&str>) -> Result<(), String> {
+        self.canvas
+            .hover_at(frame as usize, path)
+            .then_some(())
+            .ok_or_else(|| no_element(frame, path))
+    }
+
+    fn save(&mut self, frame: u32, path: Option<&Path>) -> Result<(), String> {
+        self.canvas
+            .save(frame as usize, path)
+            .map_err(describe_canvas)
+    }
+}
+
+fn on_thread(owner: ThreadId, what: &str) -> Result<(), String> {
+    if std::thread::current().id() == owner {
+        Ok(())
+    } else {
+        Err(format!(
+            "the {what} was called from a thread other than the one that created it"
+        ))
+    }
+}
+
+fn no_element(frame: u32, path: Option<&str>) -> String {
+    format!("no element {} on frame {frame}", path.unwrap_or_default())
+}
+
+fn describe_canvas(error: CanvasError) -> String {
+    match error {
+        CanvasError::Editor(error) => describe(error),
+        other => other.to_string(),
     }
 }
 

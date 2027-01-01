@@ -6,7 +6,10 @@
 
 mod canvas;
 
-pub use canvas::{Axis, Canvas, Focus, FrameGeom, MAX_ZOOM, MIN_ZOOM, Tick};
+pub use canvas::{
+    Axis, Canvas, CanvasError, CanvasState, ElementRef, Focus, FrameGeom, FrameState, MAX_ZOOM,
+    MIN_ZOOM, Tick,
+};
 
 use std::io::Read;
 use std::path::{Path, PathBuf};
