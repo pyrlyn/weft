@@ -18,7 +18,7 @@ $ cp corpus/login/screen.weft weft-tour/login.weft
 
 ## The catalog
 
-A catalog is a JSON file. It lists components; each component has a one-sentence description (written for a model), an ARIA role, what its content may be (nothing, text, elements, or both), and its props, slots, states and events. The core catalog, `weft-core` 0.1, has 29 components and lives in `packages/catalog/catalog.json`. [SPEC §5](../SPEC.md#5-catalog) defines the file format and [§5.1](../SPEC.md#51-core-catalog-weft-core-01) lists every component.
+A catalog is a JSON file. It lists components; each component has a one-sentence description (written for a model), an ARIA role, what its content may be (nothing, text, elements, or both), and its props, slots, states and events. The core catalog, `weft-core` 0.2, has 37 components and lives in `packages/catalog/catalog.json`. [SPEC §5](../SPEC.md#5-catalog) defines the file format and [§5.1](../SPEC.md#51-core-catalog-weft-core-02) lists every component.
 
 | Group | Components |
 | --- | --- |

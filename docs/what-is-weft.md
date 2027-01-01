@@ -35,7 +35,7 @@ Weft is a smaller thing on purpose: a screen is data, the vocabulary is closed, 
 
 **Canonical JSON for tools.** The same screen exists as typed JSON (`.weft.json`). The two forms convert into each other without loss (comments and extra whitespace aside), and a given screen has exactly one canonical text, so two files that mean the same are byte-for-byte equal. Tools diff, validate and render the JSON; models read and write the markup.
 
-**A catalog.** A closed list of components (`button`, `field`, `table`, `dialog` and 25 more), each with its props, slots, states and events. Anything not in the catalog is an error, with a "did you mean" hint. The catalog is data you can read, extend and version. See [Catalog and tokens](catalog-and-tokens.md).
+**A catalog.** A closed list of components (`button`, `field`, `table`, `dialog` and 33 more), each with its props, slots, states and events. Anything not in the catalog is an error, with a "did you mean" hint. The catalog is data you can read, extend and version. See [Catalog and tokens](catalog-and-tokens.md).
 
 **Design tokens.** Colors, sizes and spacing are references such as `{token.space.md}`, never raw values. The tokens themselves live in a standard file format (W3C Design Tokens, DTCG 2025.10), so a designer owns them.
 
@@ -74,13 +74,15 @@ The reasoning behind these choices, with sources, is in [research.md](../researc
 
 Weft is a prototype. Know these before you rely on it:
 
-- **The vocabulary is small.** 29 components. Layout is only `stack` and `grid`; there is no free positioning, no animation and no theming beyond tokens. Extensions (`x-<vendor>-…` elements with a fallback role) and library catalogs exist; libraries are shared as npm packages and listed by hand in [Catalogs](catalogs.md), with no registry service.
-- **One screen per file.** Screens do not share anything yet: each one stands alone, and the data model and action names are agreed with your app by convention.
+- **The vocabulary is small.** 37 components. Layout is only `stack` and `grid`; there is no free positioning, no animation and no theming beyond tokens. Extensions (`x-<vendor>-…` elements with a fallback role) and library catalogs exist; libraries are shared as npm packages and listed by hand in [Catalogs](catalogs.md), with no registry service.
+- **One screen per file, and sharing needs a project.** Screens share catalogs, tokens, action names, a data schema and fragments through a `weft.json` file ([Projects](projects.md)). Without one, each screen stands alone, and the data model and action names are agreed with your app by convention.
 - **Import is lossy.** A web page has no ids, bindings, actions or tokens, so an import gets generated ids and a list of losses. It is a starting point, not a conversion.
-- **One renderer.** The reference renderer targets React and produces plain, unstyled HTML. It exists to prove the structure and accessibility tree, not to look finished.
-- **The evidence is small.** The benchmark in [test.md](../test.md) is 12 screens and 60 tasks written by the authors, and the final evaluation is not finished. Treat "models write it reliably" as promising, not proven.
-- **Some checks need the library.** The `weft` command checks syntax and the catalog; it does not check token names or action names. Those checks exist in the TypeScript API.
+- **The reference renderer is plain.** It targets React and produces unstyled HTML, to prove the structure and the accessibility tree, not to look finished. For real code there are generators: HTML, React, SolidJS, Lit, SwiftUI, Slint and WinUI 3 ([the `weft` command](cli.md)).
+- **The evidence is small.** The benchmark in [test.md](../test.md) is 12 screens and 60 tasks written by the authors. In the final runs, on one local model, 94.4% of the edits were valid on the first try, just under the bar of 95%, and all of them after one repair ([bench/EVALUATION.md](../bench/EVALUATION.md)). Treat "models write it reliably" as promising, not proven.
+- **Some checks need a project.** For a file without a `weft.json`, the `weft` command checks the syntax and, when you pass one, the catalog. Token names, action names and data paths are checked only against a project that lists them.
 
 ## Coming
 
-A Figma round trip, a project file that screens share, and installing the Claude Code plugin straight from GitHub are in progress.
+- **Figma.** The plugin in `plugins/figma` builds frames from a screen and reads them back, and a frame can be pulled over Figma's REST API. Colours, radii and padding that a designer changes are reported as losses until the [style overrides proposal](figma-style-overrides-design.md) is decided.
+- **WeftStudio.** A desktop editor for macOS and Windows opens, shows and saves one screen. The canvas with several screens and the editing surface are in progress.
+- **The evaluation.** The first-try bar above is still open.

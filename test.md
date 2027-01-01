@@ -62,6 +62,12 @@ node bench/src/run.ts rescore bench/results/<run>.json
 
 Options: `--screens a,b`, `--formats weft,html,jsx,a2ui` (also `weft-json`, `weft-json-constrained`), `--samples N` (default 3), `--concurrency N` (default 4), `--base-url` for another OpenAI-compatible server, `--readback` for the binding readback turn on an edit run. Each run writes `bench/results/<mode>-<time>.json` (every reply verbatim with its verdict) and a summary `.md`. A run that fails half-way still saves what it finished.
 
+## Changes to the method
+
+Runs before and after a change listed here are not directly comparable. The readback turn and the JSON formats are described above and run only when asked for.
+
+- **Weft primer, for #220. Not measured yet.** The six invalid first replies of the T8 run broke rules that the primer only showed by example. It now says that a reference is the whole value without spaces, that a data path starts with `$.` while the loop variable belongs to `<each>`, that an event attribute always starts with `on-`, and that the component list names events after the `;`. The last point is shared with the JSON primer. The Weft primer grows from 499 to 533 tokens, against 480 for A2UI. The primers of the other formats, the tasks, the checks and the criteria are unchanged. Every row of the History table below used the earlier primer.
+
 ## Limitations
 
 - The corpus is small (12 screens, 60 tasks) and written by the format's authors.
