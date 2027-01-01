@@ -1,13 +1,20 @@
 ---
-title: "Fragments: design proposal"
+title: "Fragments: design"
 tags:
   - weft
   - spec
 ---
 
-# Fragments: design proposal
+# Fragments: design
 
-Status: proposal for the creator (T31, part B). Nothing here is built. Once approved it lands in `SPEC.md`, `AGENT-SPEC.md`, the Rust core (which `@weft/core` runs through WebAssembly) and the differential fixtures together.
+Status: **approved and built.** The creator approved this design with its recommendations, and T31.1 to T31.4 built it in format 0.2 ([done.md](../done.md)). [SPEC §10.7](../SPEC.md#107-fragments) is the contract; where this note and the specification differ, the specification is right. The note keeps the reasons and the alternatives.
+
+What came later, or came out differently:
+
+- **Codes.** `W801` to `W807` are as in section 6. `W808` (inline fragments) and `W809` (variants) came later.
+- **Version, inline fragments and variants.** A fragment can carry a `version`, a screen can define a fragment in place, and a fragment can have variants (T100 to T102, [Versions and reuse](versions-and-reuse-design.md)). A fragment file is now written with `weft="0.3"`.
+- **Sharing across projects.** It was out of scope here. Library catalogs now ship fragments (T103, T103.1, [SPEC §10.4](../SPEC.md#104-catalog-extension)).
+- **Index in a loop.** The index follows the whole instance path, `card/price[2]`, not `card[2]/price` as section 4 says.
 
 ## 1. Problem
 
@@ -196,7 +203,9 @@ Patches address the screen; they never reach into a fragment.
 | Prefix ids (`header-title`) instead of instance paths | Can collide with real ids and needs a uniqueness check across files; `/` cannot collide. |
 | Parameters as JSON Merge Patch over the body | Addresses by structure, not by name, and RFC 7396 replaces arrays wholesale, so slot content could not be merged. |
 
-## 11. Open questions for the creator
+## 11. Questions and decisions
+
+The creator took the recommended answer to each: a name → file map, the braced `on-*` value, named slots only, 10,000 expanded elements, and format 0.2. The questions as they were asked:
 
 1. `fragments` as a name → file map (proposed) or a list of files whose names come from the file?
 2. Is the braced `on-press="{$back}"` acceptable as the one place an `on-*` value is braced, or should action parameters be forwarded some other way (for example a fragment declaring `events` that bubble to the `<use>`)?
