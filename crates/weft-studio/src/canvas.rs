@@ -8,9 +8,10 @@
 
 use std::path::{Path, PathBuf};
 
+use serde::Serialize;
 use weft_core::{Child, Document, Node, path_segment};
 
-use crate::{Editor, EditorError};
+use crate::{Editor, EditorError, State};
 
 /// The closest a view may zoom out, and the furthest it may zoom in.
 pub const MIN_ZOOM: f64 = 0.1;
@@ -25,8 +26,18 @@ const PAN_GRID: f64 = 48.0;
 /// Past this many ticks the list is not a viewport. Returning it would not finish.
 const MAX_RULER_TICKS: f64 = 1_000_000.0;
 
+#[derive(Debug, thiserror::Error)]
+pub enum CanvasError {
+    #[error(transparent)]
+    Editor(#[from] EditorError),
+    #[error("no .weft file in {}", .0.display())]
+    Empty(PathBuf),
+    #[error("no frame {0}")]
+    Frame(usize),
+}
+
 /// Where a frame sits in canvas space, in logical pixels.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 pub struct FrameGeom {
     pub x: f64,
     pub y: f64,
@@ -45,6 +56,10 @@ pub enum Focus {
     Child,
     /// The parent element. A slot is not an element, so focus steps over it.
     Parent,
+    /// The screen of the next frame. With nothing selected, the first frame.
+    NextFrame,
+    /// The screen of the previous frame. With nothing selected, the last frame.
+    PreviousFrame,
 }
 
 /// Which ruler a tick list is for.
@@ -63,6 +78,33 @@ pub struct Tick {
     pub screen: f64,
     /// Canvas coordinate. A whole number has no decimal point.
     pub label: String,
+}
+
+/// An element of a frame, named by its diagnostic path.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct ElementRef {
+    pub frame: usize,
+    pub path: String,
+}
+
+/// One frame: the state of its screen, and where it sits.
+#[derive(Debug, Serialize)]
+pub struct FrameState {
+    #[serde(flatten)]
+    pub document: State,
+    #[serde(flatten)]
+    pub geom: FrameGeom,
+}
+
+/// What a shell shows of a canvas. The frames are in the order they were opened.
+#[derive(Debug, Serialize)]
+pub struct CanvasState {
+    pub frames: Vec<FrameState>,
+    pub pan_x: f64,
+    pub pan_y: f64,
+    pub zoom: f64,
+    pub selection: Option<ElementRef>,
+    pub hover: Option<ElementRef>,
 }
 
 struct Frame {
@@ -96,6 +138,64 @@ impl Canvas {
             zoom: 1.0,
             selection: None,
             hover: None,
+        }
+    }
+
+    /// Opens every `.weft` file directly in `dir` as a frame, in file name order. One file that
+    /// cannot be opened fails the whole call.
+    pub fn open_dir(dir: &Path) -> Result<Canvas, CanvasError> {
+        let unreadable = |error| EditorError::Read(dir.to_owned(), error);
+        let mut paths = Vec::new();
+        for entry in std::fs::read_dir(dir).map_err(unreadable)? {
+            let path = entry.map_err(unreadable)?.path();
+            if path
+                .extension()
+                .is_some_and(|extension| extension == "weft")
+                && path.is_file()
+            {
+                paths.push(path);
+            }
+        }
+        if paths.is_empty() {
+            return Err(CanvasError::Empty(dir.to_owned()));
+        }
+        paths.sort();
+        let mut canvas = Canvas::new();
+        for path in &paths {
+            canvas.open_frame(path)?;
+        }
+        Ok(canvas)
+    }
+
+    /// Saves one frame's screen the way [`Editor::save`] does: to `path`, which becomes the
+    /// frame's file, or to its own file.
+    pub fn save(&mut self, index: usize, path: Option<&Path>) -> Result<(), CanvasError> {
+        let frame = self
+            .frames
+            .get_mut(index)
+            .ok_or(CanvasError::Frame(index))?;
+        frame.editor.save(path)?;
+        Ok(())
+    }
+
+    pub fn state(&self) -> CanvasState {
+        let element = |at: &Option<(usize, String)>| {
+            at.clone().map(|(frame, path)| ElementRef { frame, path })
+        };
+        CanvasState {
+            frames: self
+                .frames
+                .iter()
+                .map(|frame| FrameState {
+                    document: frame.editor.state(),
+                    geom: frame.geom,
+                })
+                .collect(),
+            pan_x: self.pan_x,
+            pan_y: self.pan_y,
+            zoom: self.zoom,
+            selection: element(&self.selection),
+            hover: element(&self.hover),
         }
     }
 
@@ -156,6 +256,18 @@ impl Canvas {
         };
         frame.geom.x = x;
         frame.geom.y = y;
+        true
+    }
+
+    /// Sets the whole view. Each value has to be finite and `zoom` greater than zero, or the
+    /// view stays as it was. The zoom stays inside [`MIN_ZOOM`] and [`MAX_ZOOM`].
+    pub fn set_view(&mut self, pan_x: f64, pan_y: f64, zoom: f64) -> bool {
+        if !pan_x.is_finite() || !pan_y.is_finite() || !zoom.is_finite() || zoom <= 0.0 {
+            return false;
+        }
+        self.pan_x = pan_x;
+        self.pan_y = pan_y;
+        self.zoom = zoom.clamp(MIN_ZOOM, MAX_ZOOM);
         true
     }
 
@@ -292,6 +404,10 @@ impl Canvas {
         }
     }
 
+    pub fn clear_selection(&mut self) {
+        self.selection = None;
+    }
+
     /// Hovers the element at `path`, or clears the hover when `path` is `None`.
     pub fn hover_at(&mut self, index: usize, path: Option<&str>) -> bool {
         match path {
@@ -349,11 +465,30 @@ impl Canvas {
                 };
                 return self.select(index, &parent);
             }
+            Focus::NextFrame | Focus::PreviousFrame => return self.select_frame(move_),
         };
         let Some(index) = next else {
             return false;
         };
         self.selection = Some(paths[index].clone());
+        true
+    }
+
+    /// Selects the screen of the frame beside the selected one. A frame always has one: it is the
+    /// root of its document.
+    fn select_frame(&mut self, move_: Focus) -> bool {
+        let current = self.selection.as_ref().map(|(index, _)| *index);
+        let next = match (move_, current) {
+            (Focus::NextFrame, Some(index)) => Some(index + 1),
+            (Focus::NextFrame, None) => Some(0),
+            (_, Some(index)) => index.checked_sub(1),
+            (_, None) => self.frames.len().checked_sub(1),
+        };
+        let Some((index, paths)) = next.and_then(|index| Some((index, self.elements(index)?)))
+        else {
+            return false;
+        };
+        self.selection = paths.into_iter().next().map(|path| (index, path));
         true
     }
 

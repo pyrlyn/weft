@@ -451,6 +451,7 @@ fn the_macos_static_library_exports_ws_and_sb_calls() {
         "_ws_undo",
         "_ws_redo",
         "_ws_surface_new",
+        "_ws_canvas_open_dir",
         "_sb_host_render",
         "_sb_host_free",
     ] {

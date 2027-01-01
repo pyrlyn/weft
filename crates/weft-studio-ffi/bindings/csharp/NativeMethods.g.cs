@@ -19,6 +19,30 @@ namespace WeftStudio.Native
         ///  The version of the `ws_*` API and of the JSON it sends; a shell refuses any other.
         /// </summary>
         internal const uint WS_API_VERSION = 0;
+        /// <summary>
+        ///  The `direction` of `ws_canvas_move`: the next element in document order, then the next frame.
+        /// </summary>
+        internal const uint WS_CANVAS_NEXT = 0;
+        /// <summary>
+        ///  The previous element in document order, then the previous frame.
+        /// </summary>
+        internal const uint WS_CANVAS_PREVIOUS = 1;
+        /// <summary>
+        ///  The parent element.
+        /// </summary>
+        internal const uint WS_CANVAS_PARENT = 2;
+        /// <summary>
+        ///  The first child of the element.
+        /// </summary>
+        internal const uint WS_CANVAS_CHILD = 3;
+        /// <summary>
+        ///  The screen of the next frame.
+        /// </summary>
+        internal const uint WS_CANVAS_NEXT_FRAME = 4;
+        /// <summary>
+        ///  The screen of the previous frame.
+        /// </summary>
+        internal const uint WS_CANVAS_PREVIOUS_FRAME = 5;
 
 
 
@@ -124,7 +148,97 @@ namespace WeftStudio.Native
         internal static extern void* ws_surface_new(WsEditor* editor, uint width, uint height, float scale);
 
         /// <summary>
-        ///  Frees a string from `ws_state_json`; null is ignored.
+        ///  Opens every `.weft` file directly in the UTF-8 directory `path`, in file name order, as the
+        ///  frames of one canvas. Null, with a message in `ws_last_error`, when the directory cannot be
+        ///  read, has no `.weft` file, or one of them cannot be opened. Sends no event: the shell has no
+        ///  canvas before this returns. `on_event` and `user_data` are those of `ws_editor_new`. Free with
+        ///  `ws_canvas_free`.
+        ///
+        ///  # Safety
+        ///  `path` is null or a NUL-terminated string.
+        /// </summary>
+        [DllImport(__DllName, EntryPoint = "ws_canvas_open_dir", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        internal static extern WsCanvas* ws_canvas_open_dir(byte* path, delegate* unmanaged[Cdecl]<void*, byte*, void> on_event, void* user_data);
+
+        /// <summary>
+        ///  Frees a canvas; null is ignored.
+        ///
+        ///  # Safety
+        ///  `canvas` is null or a live canvas from `ws_canvas_open_dir`, not used afterwards.
+        /// </summary>
+        [DllImport(__DllName, EntryPoint = "ws_canvas_free", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        internal static extern void ws_canvas_free(WsCanvas* canvas);
+
+        /// <summary>
+        ///  The canvas as JSON: `v`, `frames`, `pan_x`, `pan_y`, `zoom`, `selection` and `hover`. A frame
+        ///  has the members of `ws_state_json` and `x`, `y`, `width`, `height` in canvas space, where
+        ///  `screen = canvas * zoom + pan`. `selection` and `hover` are null or `{frame, path}`. Free with
+        ///  `ws_string_free`.
+        ///
+        ///  # Safety
+        ///  `canvas` is null or live.
+        /// </summary>
+        [DllImport(__DllName, EntryPoint = "ws_canvas_state_json", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        internal static extern byte* ws_canvas_state_json(WsCanvas* canvas);
+
+        /// <summary>
+        ///  Sets the pan, in screen pixels, and the zoom, which is kept between 0.1 and 8. Sends `changed`.
+        ///  False, and the view stays, when a value is not finite or the zoom is not above 0.
+        ///
+        ///  # Safety
+        ///  `canvas` is null or live.
+        /// </summary>
+        [DllImport(__DllName, EntryPoint = "ws_canvas_set_view", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: MarshalAs(UnmanagedType.U1)]
+        internal static extern bool ws_canvas_set_view(WsCanvas* canvas, double pan_x, double pan_y, double zoom);
+
+        /// <summary>
+        ///  Moves the selection in `direction`, one of `WS_CANVAS_NEXT` to `WS_CANVAS_PREVIOUS_FRAME`.
+        ///  True, with a `changed` event, when it moved. False without a message when there is no element
+        ///  that way.
+        ///
+        ///  # Safety
+        ///  `canvas` is null or live.
+        /// </summary>
+        [DllImport(__DllName, EntryPoint = "ws_canvas_move", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: MarshalAs(UnmanagedType.U1)]
+        internal static extern bool ws_canvas_move(WsCanvas* canvas, uint direction);
+
+        /// <summary>
+        ///  Selects the element at the diagnostic path `path` of frame `frame`, counted from 0, or clears
+        ///  the selection when `path` is null. Sends `changed`. False, and the selection stays, when the
+        ///  frame has no such element.
+        ///
+        ///  # Safety
+        ///  `canvas` is null or live; `path` is null or a NUL-terminated string.
+        /// </summary>
+        [DllImport(__DllName, EntryPoint = "ws_canvas_select", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: MarshalAs(UnmanagedType.U1)]
+        internal static extern bool ws_canvas_select(WsCanvas* canvas, uint frame, byte* path);
+
+        /// <summary>
+        ///  The same as `ws_canvas_select` for the element under the pointer.
+        ///
+        ///  # Safety
+        ///  `canvas` is null or live; `path` is null or a NUL-terminated string.
+        /// </summary>
+        [DllImport(__DllName, EntryPoint = "ws_canvas_hover", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: MarshalAs(UnmanagedType.U1)]
+        internal static extern bool ws_canvas_hover(WsCanvas* canvas, uint frame, byte* path);
+
+        /// <summary>
+        ///  Saves the screen of frame `frame`, counted from 0, the way `ws_save` does: to the UTF-8 `path`,
+        ///  which becomes the frame's file, or to its own file when `path` is null. Sends `changed`.
+        ///
+        ///  # Safety
+        ///  `canvas` is null or live; `path` is null or a NUL-terminated string.
+        /// </summary>
+        [DllImport(__DllName, EntryPoint = "ws_canvas_save", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: MarshalAs(UnmanagedType.U1)]
+        internal static extern bool ws_canvas_save(WsCanvas* canvas, uint frame, byte* path);
+
+        /// <summary>
+        ///  Frees a string from `ws_state_json` or `ws_canvas_state_json`; null is ignored.
         ///
         ///  # Safety
         ///  `text` is null or a string from a `ws_*` call, not used afterwards.
@@ -147,6 +261,15 @@ namespace WeftStudio.Native
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
     internal unsafe partial struct WsEditor
+    {
+    }
+
+    /// <summary>
+    ///  Several screens as frames on one canvas. Every call must come from the thread that created it,
+    ///  the UI thread, as slint-bindings requires of its hosts.
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    internal unsafe partial struct WsCanvas
     {
     }
 

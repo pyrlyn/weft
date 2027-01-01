@@ -6,7 +6,7 @@
 
 use std::path::PathBuf;
 
-use weft_studio::{Axis, Canvas, EditorError, Focus, FrameGeom, Tick};
+use weft_studio::{Axis, Canvas, CanvasError, EditorError, Focus, FrameGeom, Tick};
 
 const LOGIN: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -220,6 +220,47 @@ fn a_ruler_is_empty_when_the_span_is_not_a_positive_length() {
         assert!(canvas.ruler(Axis::Horizontal, span).is_empty());
         assert!(canvas.ruler(Axis::Vertical, span).is_empty());
     }
+}
+
+#[test]
+fn a_directory_opens_its_screens_in_file_name_order() {
+    let dir = std::env::temp_dir().join(format!("weft-studio-open-dir-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("nested.weft")).unwrap();
+    assert!(matches!(Canvas::open_dir(&dir), Err(CanvasError::Empty(path)) if path == dir));
+    std::fs::copy(MENU, dir.join("b.weft")).unwrap();
+    std::fs::copy(LOGIN, dir.join("a.weft")).unwrap();
+    std::fs::write(dir.join("notes.txt"), "not a screen").unwrap();
+    let opened = Canvas::open_dir(&dir).unwrap().state();
+    std::fs::remove_dir_all(&dir).unwrap();
+    let titles: Vec<_> = opened
+        .frames
+        .iter()
+        .map(|frame| frame.document.title.as_str())
+        .collect();
+    assert_eq!(titles, ["a.weft", "b.weft"]);
+    assert!(matches!(
+        Canvas::open_dir(&dir),
+        Err(CanvasError::Editor(EditorError::Read(..)))
+    ));
+}
+
+#[test]
+fn frame_focus_starts_at_an_end_and_stops_at_the_other() {
+    let mut canvas = Canvas::new();
+    assert!(!canvas.focus(Focus::NextFrame));
+    assert!(!canvas.focus(Focus::PreviousFrame));
+    canvas.open_frame(LOGIN.as_ref()).unwrap();
+    canvas.open_frame(MENU.as_ref()).unwrap();
+    assert!(canvas.focus(Focus::PreviousFrame));
+    assert_eq!(canvas.selection().unwrap().0, 1);
+    assert!(!canvas.focus(Focus::NextFrame));
+    canvas.clear_selection();
+    assert!(canvas.focus(Focus::NextFrame));
+    assert_eq!(canvas.selection(), Some((0, "/screen#login")));
+    assert!(canvas.select(0, "/screen#login/form#form"));
+    assert!(!canvas.focus(Focus::PreviousFrame));
+    assert_eq!(canvas.selection(), Some((0, "/screen#login/form#form")));
 }
 
 #[test]

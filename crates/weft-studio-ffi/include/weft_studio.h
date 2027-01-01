@@ -14,6 +14,28 @@ typedef struct SbHost SbHost;
 // The version of the `ws_*` API and of the JSON it sends; a shell refuses any other.
 #define WS_API_VERSION 0
 
+// The `direction` of `ws_canvas_move`: the next element in document order, then the next frame.
+#define WS_CANVAS_NEXT 0
+
+// The previous element in document order, then the previous frame.
+#define WS_CANVAS_PREVIOUS 1
+
+// The parent element.
+#define WS_CANVAS_PARENT 2
+
+// The first child of the element.
+#define WS_CANVAS_CHILD 3
+
+// The screen of the next frame.
+#define WS_CANVAS_NEXT_FRAME 4
+
+// The screen of the previous frame.
+#define WS_CANVAS_PREVIOUS_FRAME 5
+
+// Several screens as frames on one canvas. Every call must come from the thread that created it,
+// the UI thread, as slint-bindings requires of its hosts.
+typedef struct WsCanvas WsCanvas;
+
 // One editor window's document and its undo history. Every call must come from the thread that
 // created it, the UI thread, as slint-bindings requires of its hosts.
 typedef struct WsEditor WsEditor;
@@ -90,7 +112,68 @@ char *ws_state_json(const struct WsEditor *editor);
 // `editor` is null or live.
 SbHost *ws_surface_new(struct WsEditor *editor, uint32_t width, uint32_t height, float scale);
 
-// Frees a string from `ws_state_json`; null is ignored.
+// Opens every `.weft` file directly in the UTF-8 directory `path`, in file name order, as the
+// frames of one canvas. Null, with a message in `ws_last_error`, when the directory cannot be
+// read, has no `.weft` file, or one of them cannot be opened. Sends no event: the shell has no
+// canvas before this returns. `on_event` and `user_data` are those of `ws_editor_new`. Free with
+// `ws_canvas_free`.
+//
+// # Safety
+// `path` is null or a NUL-terminated string.
+struct WsCanvas *ws_canvas_open_dir(const char *path, WsEventFn on_event, void *user_data);
+
+// Frees a canvas; null is ignored.
+//
+// # Safety
+// `canvas` is null or a live canvas from `ws_canvas_open_dir`, not used afterwards.
+void ws_canvas_free(struct WsCanvas *canvas);
+
+// The canvas as JSON: `v`, `frames`, `pan_x`, `pan_y`, `zoom`, `selection` and `hover`. A frame
+// has the members of `ws_state_json` and `x`, `y`, `width`, `height` in canvas space, where
+// `screen = canvas * zoom + pan`. `selection` and `hover` are null or `{frame, path}`. Free with
+// `ws_string_free`.
+//
+// # Safety
+// `canvas` is null or live.
+char *ws_canvas_state_json(struct WsCanvas *canvas);
+
+// Sets the pan, in screen pixels, and the zoom, which is kept between 0.1 and 8. Sends `changed`.
+// False, and the view stays, when a value is not finite or the zoom is not above 0.
+//
+// # Safety
+// `canvas` is null or live.
+bool ws_canvas_set_view(struct WsCanvas *canvas, double pan_x, double pan_y, double zoom);
+
+// Moves the selection in `direction`, one of `WS_CANVAS_NEXT` to `WS_CANVAS_PREVIOUS_FRAME`.
+// True, with a `changed` event, when it moved. False without a message when there is no element
+// that way.
+//
+// # Safety
+// `canvas` is null or live.
+bool ws_canvas_move(struct WsCanvas *canvas, uint32_t direction);
+
+// Selects the element at the diagnostic path `path` of frame `frame`, counted from 0, or clears
+// the selection when `path` is null. Sends `changed`. False, and the selection stays, when the
+// frame has no such element.
+//
+// # Safety
+// `canvas` is null or live; `path` is null or a NUL-terminated string.
+bool ws_canvas_select(struct WsCanvas *canvas, uint32_t frame, const char *path);
+
+// The same as `ws_canvas_select` for the element under the pointer.
+//
+// # Safety
+// `canvas` is null or live; `path` is null or a NUL-terminated string.
+bool ws_canvas_hover(struct WsCanvas *canvas, uint32_t frame, const char *path);
+
+// Saves the screen of frame `frame`, counted from 0, the way `ws_save` does: to the UTF-8 `path`,
+// which becomes the frame's file, or to its own file when `path` is null. Sends `changed`.
+//
+// # Safety
+// `canvas` is null or live; `path` is null or a NUL-terminated string.
+bool ws_canvas_save(struct WsCanvas *canvas, uint32_t frame, const char *path);
+
+// Frees a string from `ws_state_json` or `ws_canvas_state_json`; null is ignored.
 //
 // # Safety
 // `text` is null or a string from a `ws_*` call, not used afterwards.
