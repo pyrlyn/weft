@@ -29,6 +29,45 @@ _dotnetVersion: "10.0.405"
 // The jobs of the first stage.
 _checks: ["cue", "jactionlint", "lint"]
 
+// Rust compiles through sccache with the shared Cloudflare R2 bucket (docs/sccache.md). Pull
+// requests only read the cache; pushes to main and scheduled runs write it. Without the R2 secrets
+// (fork pull requests, Dependabot) the step only prints a notice and the build runs uncached.
+// mise.toml pins the sccache binary.
+_sccache: {
+	name: "sccache (R2)"
+	env: {
+		R2_ACCESS_KEY_ID:     "${{ secrets.R2_ACCESS_KEY_ID }}"
+		R2_SECRET_ACCESS_KEY: "${{ secrets.R2_SECRET_ACCESS_KEY }}"
+		SCCACHE_BUCKET:       "${{ vars.SCCACHE_BUCKET }}"
+		SCCACHE_ENDPOINT:     "${{ vars.SCCACHE_ENDPOINT }}"
+		SCCACHE_S3_RW_MODE:   "${{ github.event_name == 'pull_request' && 'READ_ONLY' || 'READ_WRITE' }}"
+	}
+	run: """
+		if [ -z "$R2_ACCESS_KEY_ID" ] || [ -z "$R2_SECRET_ACCESS_KEY" ] || [ -z "$SCCACHE_BUCKET" ] || [ -z "$SCCACHE_ENDPOINT" ]; then
+		  echo "::notice title=sccache::no R2 credentials, building without a cache"
+		  exit 0
+		fi
+		# A cache that cannot start (a missing bucket, bad credentials) must not fail the gate:
+		# start the server once here and build without sccache if it fails.
+		export SCCACHE_REGION=auto AWS_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY"
+		if ! sccache --start-server; then
+		  echo "::warning title=sccache::the R2 cache did not start, building without a cache"
+		  exit 0
+		fi
+		{
+		  echo "RUSTC_WRAPPER=sccache"
+		  # sccache cannot cache incremental builds.
+		  echo "CARGO_INCREMENTAL=0"
+		  echo "SCCACHE_BUCKET=$SCCACHE_BUCKET"
+		  echo "SCCACHE_ENDPOINT=$SCCACHE_ENDPOINT"
+		  echo "SCCACHE_REGION=auto"
+		  echo "SCCACHE_S3_RW_MODE=$SCCACHE_S3_RW_MODE"
+		  echo "AWS_ACCESS_KEY_ID=$R2_ACCESS_KEY_ID"
+		  echo "AWS_SECRET_ACCESS_KEY=$R2_SECRET_ACCESS_KEY"
+		} >> "$GITHUB_ENV"
+		"""
+}
+
 workflows: pipeline: {
 	name: "pipeline"
 	on: {
@@ -101,6 +140,7 @@ workflows: pipeline: {
 				// a shallow checkout makes that fail (git exits 128 on the missing base).
 				shared.#Checkout & {with: {"fetch-depth": 0, "persist-credentials": false}},
 				shared.#MiseInstall,
+				_sccache,
 				{uses: "./.github/actions/setup-xcode"},
 				{run: "pnpm install --frozen-lockfile"},
 				{run: "pnpm exec playwright install chromium"},
@@ -163,7 +203,7 @@ workflows: pipeline: {
 			}
 			steps: [
 				shared.#Checkout & {with: "persist-credentials": false},
-				shared.#MiseInstall & {with: {install_args: "node pnpm rust cargo:cargo-nextest"}},
+				shared.#MiseInstall & {with: {install_args: "node pnpm rust aqua:mozilla/sccache cargo:cargo-nextest"}},
 				{uses: shared.#Actions.setupDotnet.ref, with: "dotnet-version": _dotnetVersion},
 				{run: "pnpm install --frozen-lockfile"},
 				{
