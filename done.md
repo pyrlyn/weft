@@ -70,7 +70,7 @@ Result: `crates/weft-studio/tests/edit.rs`.
 Model: Cursor / grok-4.7 · Status: done · Priority: P2 · Complexity: 3
 Check: `cargo test -p weft-studio`.
 
-### T69.2d. Snap the pan to the grid
+### T69.2f. Snap the pan to the grid
 
 Part of T69 milestone 2, beside T69.2c (the rulers). `Canvas::snap_pan` rounds `pan_x` and `pan_y` to the nearest multiple of 48 screen pixels, halfway away from zero, and leaves an axis that is not finite as it is. `pan_by` and `zoom_at` move the view freely, so a shell snaps only when it asks for it. The C ABI has no canvas calls yet, so the shells cannot call it.
 
