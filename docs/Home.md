@@ -54,6 +54,7 @@ Every note of the Weft vault, grouped by purpose. The reading guide for people w
 | --- | --- |
 | [Contributing](contributing.md) | Toolchain, setup, the full check, where things and tests live. |
 | [Development](development.md) | The fast iteration loop (`moon run root:changed`) and the merge gate. |
+| [Remaining work](remaining-work.md) | What is left to do, by priority, with links to the task cards and issues. |
 
 ## Design notes
 
